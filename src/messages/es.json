@@ -1,0 +1,63 @@
+{
+  "app": {
+    "name": "La Pizarrera",
+    "tagline": "El mercadillo del barrio"
+  },
+  "nav": {
+    "home": "Inicio",
+    "login": "Iniciar sesión",
+    "signup": "Crear cuenta",
+    "logout": "Cerrar sesión",
+    "admin": "Administración",
+    "account": "Mi cuenta"
+  },
+  "auth": {
+    "signup": {
+      "title": "Crear cuenta",
+      "name": "Nombre completo",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "address": "Dirección (opcional)",
+      "addressHint": "Si la completás, se mostrará en tus publicaciones.",
+      "password": "Contraseña",
+      "passwordHint": "Mínimo 8 caracteres.",
+      "submit": "Crear cuenta",
+      "success": "¡Listo! Recibirás un correo cuando un administrador apruebe tu cuenta."
+    },
+    "login": {
+      "title": "Iniciar sesión",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Entrar",
+      "forgot": "Olvidé mi contraseña",
+      "errors": {
+        "invalid": "Correo o contraseña incorrectos.",
+        "pending": "Tu cuenta está pendiente de aprobación.",
+        "rejected": "Tu cuenta fue rechazada. Contactá al administrador.",
+        "deleted": "Esta cuenta fue eliminada."
+      }
+    }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "Panel de administración",
+      "users": "Usuarios",
+      "pending": "Pendientes de aprobación"
+    },
+    "users": {
+      "title": "Usuarios",
+      "status": { "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado", "deleted": "Eliminado" },
+      "actions": {
+        "approve": "Aprobar",
+        "reject": "Rechazar",
+        "promote": "Hacer administrador",
+        "demote": "Quitar administrador",
+        "delete": "Eliminar"
+      }
+    }
+  },
+  "errors": {
+    "generic": "Algo salió mal. Por favor intentá de nuevo o contactá al administrador.",
+    "notFound": "No encontramos esta página."
+  }
+}
