@@ -53,3 +53,5 @@ storage/
 
 # testcontainers leftovers
 .testcontainers/
+
+/src/generated/prisma

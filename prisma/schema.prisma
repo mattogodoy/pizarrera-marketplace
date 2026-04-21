@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  pending
+  approved
+  rejected
+  deleted
+}
+
+enum ListingKind {
+  product
+  service
+}
+
+enum ListingSource {
+  member
+  external
+}
+
+enum ListingState {
+  active
+  sold
+  hidden
+}
+
+enum SuggestionStatus {
+  pending
+  accepted
+  rejected
+}
+
+enum AdminActionType {
+  approved_user
+  rejected_user
+  promoted_admin
+  demoted_admin
+  deleted_user
+  edited_listing
+  deleted_listing
+  created_external_service
+  accepted_suggestion
+  rejected_suggestion
+  hid_listing_via_report
+  banned_user
+  dismissed_report
+}
+
+enum AdminActionTarget {
+  user
+  listing
+  suggestion
+  report
+}
+
+model User {
+  id              String     @id @default(uuid())
+  email           String     @unique
+  passwordHash    String     @map("password_hash")
+  name            String
+  phone           String
+  address         String?
+  locale          String     @default("es")
+  isAdmin         Boolean    @default(false) @map("is_admin")
+  status          UserStatus @default(pending)
+  createdAt       DateTime   @default(now()) @map("created_at")
+  approvedAt      DateTime?  @map("approved_at")
+  approvedById    String?    @map("approved_by_id")
+  approvedBy      User?      @relation("UserApprovedBy", fields: [approvedById], references: [id])
+  approvedUsers   User[]     @relation("UserApprovedBy")
+
+  listings        Listing[]
+  reports         Report[]             @relation("ReportReporter")
+  resolvedReports Report[]             @relation("ReportResolvedBy")
+  suggestions     ProviderSuggestion[] @relation("SuggestionSuggestedBy")
+  reviewedSuggestions ProviderSuggestion[] @relation("SuggestionReviewedBy")
+  adminActions    AdminAction[]
+
+  sessions        Session[]
+  accounts        Account[]
+
+  @@map("users")
+}
+
+model Listing {
+  id                   String        @id @default(uuid())
+  ownerId              String?       @map("owner_id")
+  owner                User?         @relation(fields: [ownerId], references: [id])
+  kind                 ListingKind
+  source               ListingSource
+  title                String
+  description          String
+  category             String
+  priceCents           Int?          @map("price_cents")
+  isFree               Boolean       @default(false) @map("is_free")
+  state                ListingState  @default(active)
+  externalContactJson  Json?         @map("external_contact_json")
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  images  ListingImage[]
+  reports Report[]
+
+  @@index([kind, state])
+  @@index([ownerId])
+  @@map("listings")
+}
+
+model ListingImage {
+  id         String  @id @default(uuid())
+  listingId  String  @map("listing_id")
+  listing    Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  path       String
+  sortOrder  Int     @map("sort_order")
+
+  @@index([listingId])
+  @@map("listing_images")
+}
+
+model ProviderSuggestion {
+  id             String           @id @default(uuid())
+  suggestedById  String           @map("suggested_by_id")
+  suggestedBy    User             @relation("SuggestionSuggestedBy", fields: [suggestedById], references: [id])
+  name           String
+  category       String
+  contact        String
+  notes          String
+  status         SuggestionStatus @default(pending)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  reviewedAt     DateTime?        @map("reviewed_at")
+  reviewedById   String?          @map("reviewed_by_id")
+  reviewedBy     User?            @relation("SuggestionReviewedBy", fields: [reviewedById], references: [id])
+
+  @@map("provider_suggestions")
+}
+
+model Report {
+  id            String    @id @default(uuid())
+  listingId     String    @map("listing_id")
+  listing       Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporterId    String?   @map("reporter_id")
+  reporter      User?     @relation("ReportReporter", fields: [reporterId], references: [id])
+  reason        String
+  notes         String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  resolvedAt    DateTime? @map("resolved_at")
+  resolvedById  String?   @map("resolved_by_id")
+  resolvedBy    User?     @relation("ReportResolvedBy", fields: [resolvedById], references: [id])
+
+  @@map("reports")
+}
+
+model AdminAction {
+  id           String             @id @default(uuid())
+  adminId      String             @map("admin_id")
+  admin        User               @relation(fields: [adminId], references: [id])
+  action       AdminActionType
+  targetType   AdminActionTarget  @map("target_type")
+  targetId     String?            @map("target_id")
+  notes        String?
+  snapshotJson Json               @map("snapshot_json")
+  createdAt    DateTime           @default(now()) @map("created_at")
+
+  @@index([adminId, createdAt])
+  @@index([targetType, targetId])
+  @@map("admin_actions")
+}
+
+// Auth.js tables
+model Account {
+  id                String   @id @default(uuid())
+  userId            String   @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String   @map("provider_account_id")
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("auth_accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("auth_sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("auth_verification_tokens")
+}
