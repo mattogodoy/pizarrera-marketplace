@@ -6,7 +6,9 @@
 
 **Architecture:** Monolithic Next.js (App Router, TypeScript) + Prisma/Postgres + Auth.js (Credentials + DB sessions) + next-intl (Spanish). Deployed via `docker-compose` (web, db, migrator). The full schema ships in the first migration — later plans wire up UIs against already-migrated tables. Every admin mutation flows through `lib/audit.ts` and writes an `AdminAction` row in the same transaction.
 
-**Tech Stack:** Next.js 15, TypeScript, Tailwind CSS v3, Prisma 5, PostgreSQL 16, Auth.js v5 (NextAuth), next-intl, Zod, bcryptjs, nodemailer (SMTP), Vitest, `@testcontainers/postgresql`, Playwright, sharp, Docker.
+**Tech Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS v4, Prisma 5, PostgreSQL 16, Auth.js v5 (NextAuth), next-intl, Zod, bcryptjs, nodemailer (SMTP), Vitest, `@testcontainers/postgresql`, Playwright, sharp, Docker.
+
+*(The scaffold in Task 1 locked in Next 16 + Tailwind v4. Downstream tasks have been revised accordingly — in particular, Tailwind config is CSS-first via `@theme` blocks, not `tailwind.config.ts`.)*
 
 **Spec reference:** `docs/superpowers/specs/2026-04-21-pizarrera-marketplace-design.md`
 
@@ -166,11 +168,13 @@ git commit -m "chore: scaffold Next.js app with TS and Tailwind"
 npm install \
   @auth/prisma-adapter@^2 next-auth@beta \
   @prisma/client@^5 bcryptjs \
-  next-intl@^3 \
+  next-intl@^4 \
   nodemailer \
   sharp \
   zod
 ```
+
+*(Note: bumped from `^3` to `^4` because `next-intl@^3` peer-deps cap at Next 15. `^4` supports Next 16. API used in this plan is compatible.)*
 
 - [ ] **Step 2: Install dev deps**
 
@@ -767,49 +771,35 @@ git commit -m "feat: prisma client singleton"
 
 ---
 
-## Task 7: Design tokens + Tailwind config
+## Task 7: Design tokens (Tailwind v4, CSS-first)
+
+Tailwind v4 uses CSS-first configuration via `@theme` blocks, not `tailwind.config.ts`. Class names (`bg-primary`, `text-text-muted`, etc.) are derived directly from `--color-*` custom properties. The scaffold from Task 1 put a default `@theme inline` block in `globals.css`; we overwrite it with our Oasis palette.
 
 **Files:**
-- Modify: `tailwind.config.ts`, `src/app/globals.css`
+- Overwrite: `src/app/globals.css`
 
-- [ ] **Step 1: Write `tailwind.config.ts`**
-
-```ts
-import type { Config } from 'tailwindcss';
-
-export default {
-  content: ['./src/**/*.{ts,tsx}'],
-  theme: {
-    extend: {
-      colors: {
-        primary:      { DEFAULT: '#1e8a5e', fg: '#ffffff' },
-        mint:         { DEFAULT: '#7bdcb5', soft: '#e6f7ef' },
-        bg:           '#f6fbf8',
-        surface:      '#ffffff',
-        text:         { DEFAULT: '#0f1f18', muted: '#5a6b62' },
-      },
-      fontFamily: {
-        sans: ['-apple-system', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
-      },
-      fontSize: {
-        base: ['17px', { lineHeight: '1.5' }],
-      },
-    },
-  },
-  plugins: [],
-} satisfies Config;
-```
-
-- [ ] **Step 2: Overwrite `src/app/globals.css`**
+- [ ] **Step 1: Overwrite `src/app/globals.css`**
 
 ```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f6fbf8;
+  --color-surface: #ffffff;
+  --color-primary: #1e8a5e;
+  --color-primary-fg: #ffffff;
+  --color-mint: #7bdcb5;
+  --color-mint-soft: #e6f7ef;
+  --color-text: #0f1f18;
+  --color-text-muted: #5a6b62;
+
+  --font-sans: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+}
 
 html, body {
-  background-color: theme('colors.bg');
-  color: theme('colors.text.DEFAULT');
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
   font-size: 17px;
 }
 
@@ -818,23 +808,31 @@ html, body {
 }
 
 :focus-visible {
-  outline: 2px solid theme('colors.primary.DEFAULT');
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 ```
 
-- [ ] **Step 3: Verify in the dev server**
+**Class-name notes (important for every downstream task that uses Tailwind):**
+- `bg-primary`, `text-primary`, `border-primary` → `--color-primary`.
+- `bg-primary-fg`, `text-primary-fg` → `--color-primary-fg`.
+- `bg-mint`, `bg-mint-soft` → `--color-mint`, `--color-mint-soft`.
+- `bg-surface`, `bg-bg` → `--color-surface`, `--color-bg`.
+- `text-text`, `text-text-muted` → `--color-text`, `--color-text-muted`.
+- Opacity modifiers (e.g., `bg-primary/90`, `border-text-muted/10`) and focus/hover variants work exactly like v3.
+
+- [ ] **Step 2: Verify the build still works**
 
 ```bash
-npm run dev
+npm run build
 ```
 
-Open http://localhost:3000 — background should be very subtle green (`#f6fbf8`). Stop the server.
+Expected: the build completes without errors. (The scaffold page that renders from `page.tsx` will still use its default colors until Task 8 rewrites it — no visible change yet, this task is only about tokens being registered.)
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
-git add tailwind.config.ts src/app/globals.css
+git add src/app/globals.css
 git commit -m "feat: design tokens (palette A – Oasis)"
 ```
 
