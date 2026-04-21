@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import * as svc from './service';
 
-function adminId(session: Awaited<ReturnType<typeof auth>>): string {
+function adminId(session: any): string {
   if (!session?.user?.isAdmin) throw new Error('forbidden');
   return session.user.id;
 }
