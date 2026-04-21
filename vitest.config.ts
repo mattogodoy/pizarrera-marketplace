@@ -4,9 +4,10 @@ import path from 'node:path';
 export default defineConfig({
   test: {
     environment: 'node',
+    globalSetup: ['tests/global-setup.ts'],
     setupFiles: ['tests/setup.ts'],
+    testTimeout: 30_000,
     env: {
-      DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
       NEXTAUTH_SECRET: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
       NEXTAUTH_URL: 'http://localhost:3000',
       APP_URL: 'http://localhost:3000',
