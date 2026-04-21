@@ -1,6 +1,20 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { auth } from '@/lib/auth';
 
-export function proxy(_req: NextRequest) {
+export async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (!pathname.startsWith('/admin')) return NextResponse.next();
+
+  const session = await auth();
+  if (!session?.user) {
+    const url = req.nextUrl.clone();
+    url.pathname = '/login';
+    url.searchParams.set('next', pathname);
+    return NextResponse.redirect(url);
+  }
+  if (!session.user.isAdmin) {
+    return NextResponse.redirect(new URL('/', req.url));
+  }
   return NextResponse.next();
 }
 
