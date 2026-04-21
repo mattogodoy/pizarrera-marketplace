@@ -2,10 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import type { Session } from 'next-auth';
 import { auth } from '@/lib/auth';
 import * as svc from './service';
 
-function adminId(session: any): string {
+function adminId(session: Session | null): string {
   if (!session?.user?.isAdmin) throw new Error('forbidden');
   return session.user.id;
 }
