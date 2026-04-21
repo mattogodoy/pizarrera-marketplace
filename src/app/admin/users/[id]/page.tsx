@@ -1,0 +1,54 @@
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/Button';
+import { getUserDetail } from '@/features/admin/users/queries';
+import {
+  approveUserAction, rejectUserAction, promoteAction, demoteAction, deleteUserAction,
+} from '@/features/admin/users/actions';
+
+export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await getUserDetail(id);
+  if (!user) notFound();
+  const t = await getTranslations('admin.users');
+
+  return (
+    <main>
+      <h1 className="mb-2 text-2xl font-bold">{user.name}</h1>
+      <p className="text-text-muted">{user.email} · {user.phone}</p>
+      {user.address && <p className="text-text-muted">{user.address}</p>}
+      <p className="mt-2 text-sm">
+        Estado: <span className="font-medium">{t(`status.${user.status}`)}</span>
+        {user.isAdmin && <span className="ml-2 rounded-full bg-mint-soft px-2 py-0.5 text-xs text-primary">admin</span>}
+      </p>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        {user.status === 'pending' && (
+          <>
+            <form action={async () => { 'use server'; await approveUserAction(user.id); }}>
+              <Button>{t('actions.approve')}</Button>
+            </form>
+            <form action={async () => { 'use server'; await rejectUserAction(user.id); }}>
+              <Button variant="secondary">{t('actions.reject')}</Button>
+            </form>
+          </>
+        )}
+        {user.status === 'approved' && !user.isAdmin && (
+          <form action={async () => { 'use server'; await promoteAction(user.id); }}>
+            <Button variant="secondary">{t('actions.promote')}</Button>
+          </form>
+        )}
+        {user.isAdmin && (
+          <form action={async () => { 'use server'; await demoteAction(user.id); }}>
+            <Button variant="secondary">{t('actions.demote')}</Button>
+          </form>
+        )}
+        {user.status !== 'deleted' && (
+          <form action={async () => { 'use server'; await deleteUserAction(user.id); }}>
+            <Button variant="danger">{t('actions.delete')}</Button>
+          </form>
+        )}
+      </div>
+    </main>
+  );
+}
