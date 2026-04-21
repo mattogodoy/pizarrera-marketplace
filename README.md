@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# La Pizarrera Marketplace
 
-## Getting Started
+Online marketplace for the La Pizarrera community (~200 neighbours). Self-hosted on a VPS via Docker.
 
-First, run the development server:
+## Local development
+
+Prerequisites: Node 20, Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
+# edit .env; at minimum keep the dev DATABASE_URL pointing at localhost
+docker compose up -d db           # start Postgres only
+npm install
+npm run prisma:migrate            # applies migrations to your local DB
+BOOTSTRAP_ADMIN_EMAIL=admin@local \
+BOOTSTRAP_ADMIN_PASSWORD=changeme12 \
+  npm run prisma:seed             # creates the first admin
+npm run dev                       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in as `admin@local` / `changeme12`. From `/admin/users` you can approve new signups.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Note: on this machine, Postgres is mapped to port 5433 (5432 was already in use). Update your `.env` `DATABASE_URL` accordingly if you hit a port conflict locally.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Testing
 
-## Learn More
+```bash
+npm test            # unit + integration (spins up Postgres via testcontainers)
+npm run test:e2e    # playwright smoke (requires dev server)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+docker compose build
+docker compose up -d
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The `migrator` service runs `prisma migrate deploy` once on startup; after it exits successfully the `web` service starts. Images are persisted to the `uploads` named volume.
 
-## Deploy on Vercel
+Bootstrap the first admin on a fresh DB:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+docker compose exec web \
+  sh -c 'BOOTSTRAP_ADMIN_EMAIL=you@domain.tld BOOTSTRAP_ADMIN_PASSWORD=yourpass npm run prisma:seed'
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+
+- Design spec: `docs/superpowers/specs/2026-04-21-pizarrera-marketplace-design.md`
+- Implementation plans: `docs/superpowers/plans/`
