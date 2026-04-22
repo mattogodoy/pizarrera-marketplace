@@ -24,6 +24,12 @@ Sign in as `admin@local.dev` / `changeme12`. From `/admin/users` you can approve
 
 Uploaded images are written to `./storage/uploads/YYYY/MM/<uuid>.webp` and served back via the `/uploads/...` route. In Docker this directory is bind-mounted to the `uploads` named volume so images survive container rebuilds. Back up the `uploads` volume alongside `postgres-data`.
 
+### Account self-service
+
+- Forgot your password? Visit `/forgot-password`; a reset email with a one-hour link goes out for approved accounts.
+- Edit name/phone/address/password at `/account/profile`.
+- Delete your account at `/account/delete` (full-page confirmation — soft-delete, listings get hidden).
+
 > The email must contain a dot after the `@` (e.g., `admin@local.dev`, not `admin@local`) — the login schema validates a standard `user@host.tld` shape.
 
 > Note: on this machine, Postgres is mapped to port 5433 (5432 was already in use). Update your `.env` `DATABASE_URL` accordingly if you hit a port conflict locally.
