@@ -157,6 +157,25 @@
           "error": "Algo salió mal. Inténtalo otra vez."
         }
       }
+    },
+    "reports": {
+      "title": "Reportes",
+      "empty": "No hay reportes sin resolver.",
+      "columns": {
+        "listing": "Publicación",
+        "reason": "Motivo",
+        "reporter": "Reportado por",
+        "status": "Estado"
+      },
+      "status": {
+        "open": "Abierto",
+        "resolved": "Resuelto"
+      },
+      "actions": {
+        "hide": "Ocultar publicación",
+        "ban": "Banear al vendedor",
+        "dismiss": "Descartar"
+      }
     }
   },
   "errors": {
