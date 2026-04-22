@@ -12,13 +12,15 @@ cp .env.example .env
 docker compose up -d db           # start Postgres only
 npm install
 npm run prisma:migrate            # applies migrations to your local DB
-BOOTSTRAP_ADMIN_EMAIL=admin@local \
+BOOTSTRAP_ADMIN_EMAIL=admin@local.dev \
 BOOTSTRAP_ADMIN_PASSWORD=changeme12 \
   npm run prisma:seed             # creates the first admin
 npm run dev                       # http://localhost:3000
 ```
 
-Sign in as `admin@local` / `changeme12`. From `/admin/users` you can approve new signups.
+Sign in as `admin@local.dev` / `changeme12`. From `/admin/users` you can approve new signups.
+
+> The email must contain a dot after the `@` (e.g., `admin@local.dev`, not `admin@local`) — the login schema validates a standard `user@host.tld` shape.
 
 > Note: on this machine, Postgres is mapped to port 5433 (5432 was already in use). Update your `.env` `DATABASE_URL` accordingly if you hit a port conflict locally.
 
