@@ -60,6 +60,31 @@
     "generic": "Algo salió mal. Por favor intentá de nuevo o contactá al administrador.",
     "notFound": "No encontramos esta página."
   },
+  "listings": {
+    "emptyHome": "Todavía no hay publicaciones. ¡Publicá la primera!",
+    "emptySearch": "No encontramos nada que coincida con tu búsqueda.",
+    "filters": {
+      "all": "Todos",
+      "products": "Productos",
+      "services": "Servicios",
+      "search": "Buscar productos o servicios…",
+      "onlyFree": "Sólo gratis",
+      "minPrice": "Precio mínimo",
+      "maxPrice": "Precio máximo",
+      "sort": "Ordenar",
+      "sortNewest": "Más recientes",
+      "sortPriceAsc": "Precio: menor a mayor",
+      "sortPriceDesc": "Precio: mayor a menor",
+      "clear": "Limpiar filtros",
+      "apply": "Aplicar"
+    },
+    "card": {
+      "free": "Gratis",
+      "consult": "Consultar",
+      "sold": "Vendido",
+      "hidden": "Oculto"
+    }
+  },
   "categories": {
     "product": {
       "FURNITURE": "Muebles",
