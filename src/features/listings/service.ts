@@ -30,7 +30,7 @@ export async function createListing(args: {
       state: 'active',
       images: {
         createMany: {
-          data: input.images.map((img, i) => ({ path: img.path, sortOrder: i })),
+          data: input.images.map((img) => ({ path: img.path, sortOrder: img.sortOrder })),
         },
       },
     },
@@ -57,7 +57,7 @@ export async function updateListing(args: {
         isFree: input.kind === 'product' ? input.isFree : false,
         images: {
           createMany: {
-            data: input.images.map((img, i) => ({ path: img.path, sortOrder: i })),
+            data: input.images.map((img) => ({ path: img.path, sortOrder: img.sortOrder })),
           },
         },
       },
