@@ -42,6 +42,29 @@ The `migrator` service runs `prisma migrate deploy` once on startup; after it ex
 
 Web is published on **host port 3001** (`http://localhost:3001`) to avoid colliding with other projects on this host. Change the `ports:` block in `docker-compose.yml` if you need a different external port. The container itself still listens on 3000 internally.
 
+### Public URL (for Auth.js redirects & email links)
+
+`.env` carries a local-dev `NEXTAUTH_URL` / `APP_URL` (`http://localhost:3000`). The compose `web` service overrides both with `COMPOSE_PUBLIC_URL`, defaulting to `http://localhost:3001` for local smoke tests. When deploying to a real host, set it before bringing compose up:
+
+```bash
+COMPOSE_PUBLIC_URL=https://marketplace.pizarrera.example \
+  docker compose up -d
+```
+
+Both `NEXTAUTH_URL` (used by Auth.js for redirects and signout landings) and `APP_URL` (used in signup/approval emails) pick up that value. Persist it either by exporting in your shell profile, or by adding `COMPOSE_PUBLIC_URL=...` to a separate `.env.compose` and loading it alongside (`docker compose --env-file .env.compose up -d`).
+
+### Compose-specific overrides — summary
+
+The compose file sets a few values that differ from `.env`:
+
+| Var | `.env` value (local dev) | Compose override |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgresql://…@localhost:5433/…` | `postgresql://…@db:5432/…` (service name on the compose network) |
+| `NEXTAUTH_URL` | `http://localhost:3000` | `${COMPOSE_PUBLIC_URL:-http://localhost:3001}` |
+| `APP_URL` | `http://localhost:3000` | `${COMPOSE_PUBLIC_URL:-http://localhost:3001}` |
+
+Everything else (SMTP, `NEXTAUTH_SECRET`, etc.) comes straight from `.env`.
+
 Bootstrap the first admin on a fresh DB. Easiest path is from your dev checkout pointed at the production DB:
 
 ```bash
