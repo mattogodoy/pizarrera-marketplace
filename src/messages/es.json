@@ -59,6 +59,45 @@
       }
     }
   },
+  "account": {
+    "profile": {
+      "title": "Mi perfil",
+      "back": "Volver a mis publicaciones",
+      "info": {
+        "title": "Datos personales",
+        "name": "Nombre completo",
+        "phone": "Teléfono",
+        "address": "Dirección (opcional)",
+        "save": "Guardar cambios",
+        "saved": "Datos guardados.",
+        "error": "No pudimos guardar los cambios. Inténtalo otra vez."
+      },
+      "password": {
+        "title": "Cambiar contraseña",
+        "current": "Contraseña actual",
+        "new": "Contraseña nueva",
+        "newHint": "Mínimo 8 caracteres.",
+        "save": "Actualizar contraseña",
+        "saved": "Contraseña actualizada.",
+        "errors": {
+          "wrong": "La contraseña actual no es correcta.",
+          "invalid": "Revisa los datos.",
+          "error": "No pudimos actualizar la contraseña. Inténtalo otra vez."
+        }
+      },
+      "danger": {
+        "title": "Zona de peligro",
+        "deleteHint": "Si eliminas tu cuenta, dejarás de poder iniciar sesión y tus publicaciones se ocultarán.",
+        "deleteCta": "Eliminar mi cuenta"
+      }
+    },
+    "delete": {
+      "title": "Eliminar mi cuenta",
+      "body": "Esta acción no se puede deshacer. Tu cuenta se marcará como eliminada y tus publicaciones se ocultarán. No podrás volver a iniciar sesión.",
+      "confirm": "Sí, eliminar mi cuenta",
+      "cancel": "Cancelar"
+    }
+  },
   "admin": {
     "dashboard": {
       "title": "Panel de administración",
