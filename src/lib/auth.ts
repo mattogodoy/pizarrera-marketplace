@@ -3,6 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import { prisma } from './db';
 import { env } from './env';
+import { limiters } from './rate-limit';
 import { verifyCredentials } from '@/features/auth/service';
 import { loginSchema } from '@/features/auth/schema';
 
@@ -37,7 +38,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },
-      async authorize(raw) {
+      async authorize(raw: unknown, request?: Request) {
+        // Per-IP + per-email rate limit. Auth.js v5 exposes the Request object
+        // as the second authorize argument. We throw STATUS:rate_limited so the
+        // LoginForm can map it to the Spanish "demasiados intentos" message.
+        const reqHeaders = request?.headers;
+        const ip =
+          reqHeaders?.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+          reqHeaders?.get('x-real-ip') ||
+          'unknown';
+        const email =
+          typeof (raw as { email?: unknown })?.email === 'string'
+            ? ((raw as { email: string }).email).toLowerCase().trim()
+            : '';
+
+        const ipGate = limiters.login.check(`login:ip:${ip}`);
+        if (!ipGate.allowed) throw new Error('STATUS:rate_limited');
+        if (email) {
+          const emailGate = limiters.login.check(`login:email:${email}`);
+          if (!emailGate.allowed) throw new Error('STATUS:rate_limited');
+        }
+
         const parsed = loginSchema.safeParse(raw);
         if (!parsed.success) return null;
         const result = await verifyCredentials(parsed.data.email, parsed.data.password);
