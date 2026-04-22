@@ -36,9 +36,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-sm text-text-muted">{t('subtitle')}</p>
         </div>
-        <Link href="/new-listing" className="inline-flex">
-          <Button>{t('newCta')}</Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/account/profile" className="inline-flex">
+            <Button variant="secondary">{t('profileCta')}</Button>
+          </Link>
+          <Link href="/new-listing" className="inline-flex">
+            <Button>{t('newCta')}</Button>
+          </Link>
+        </div>
       </div>
 
       <div className="flex gap-2 text-sm mb-4">
