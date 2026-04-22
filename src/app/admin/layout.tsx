@@ -10,6 +10,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <p className="mb-2 font-semibold uppercase tracking-wider text-text-muted">{t('dashboard.title')}</p>
         <Link href="/admin" className="hover:text-primary">Dashboard</Link>
         <Link href="/admin/users" className="hover:text-primary">{t('dashboard.users')}</Link>
+        <Link href="/admin/external-services" className="hover:text-primary">{t('externalServices.title')}</Link>
+        <Link href="/admin/suggestions" className="hover:text-primary">{t('suggestions.title')}</Link>
+        <Link href="/admin/reports" className="hover:text-primary">{t('reports.title')}</Link>
+        <Link href="/admin/audit" className="hover:text-primary">{t('audit.title')}</Link>
       </aside>
       <section>{children}</section>
     </div>

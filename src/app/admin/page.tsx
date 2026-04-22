@@ -5,10 +5,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
   const t = await getTranslations('admin.dashboard');
-  const [pending, approved, total] = await Promise.all([
+  const [pending, approved, total, externals, suggestions, openReports] = await Promise.all([
     prisma.user.count({ where: { status: 'pending' } }),
     prisma.user.count({ where: { status: 'approved' } }),
     prisma.user.count(),
+    prisma.listing.count({ where: { source: 'external' } }),
+    prisma.providerSuggestion.count({ where: { status: 'pending' } }),
+    prisma.report.count({ where: { resolvedAt: null } }),
   ]);
   return (
     <main>
@@ -17,6 +20,9 @@ export default async function AdminDashboardPage() {
         <Stat label={t('pending')} value={pending} emphasis={pending > 0} />
         <Stat label={t('users')} value={approved} />
         <Stat label="Total" value={total} />
+        <Stat label="Servicios externos" value={externals} />
+        <Stat label="Sugerencias pendientes" value={suggestions} emphasis={suggestions > 0} />
+        <Stat label="Reportes abiertos" value={openReports} emphasis={openReports > 0} />
       </dl>
     </main>
   );
