@@ -35,6 +35,13 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql://pizarrera:pizarrera@db:5432/pizarrera
+      # .env's NEXTAUTH_URL / APP_URL point at the local-dev origin. When
+      # running inside compose the app is externally reached at 3001 (see
+      # ports block below) so redirects and email links need that URL.
+      # In production on a real host, override these via a shell env or
+      # change them in .env directly.
+      NEXTAUTH_URL: ${COMPOSE_PUBLIC_URL:-http://localhost:3001}
+      APP_URL: ${COMPOSE_PUBLIC_URL:-http://localhost:3001}
     ports:
       # Host port 3001 — change if you need a different external port.
       # Container still listens on 3000 internally.
