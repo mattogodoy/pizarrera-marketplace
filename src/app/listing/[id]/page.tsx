@@ -47,7 +47,42 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
       </div>
       <aside className="rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="text-sm uppercase tracking-wider text-text-muted mb-3">{t('contact')}</h2>
-        {isLoggedIn && listing.owner ? (
+        {!isLoggedIn ? (
+          <p className="text-sm text-text-muted">
+            <Link href="/login" className="text-primary underline">
+              {t('loginToSeeContact')}
+            </Link>
+          </p>
+        ) : listing.source === 'external' ? (
+          (() => {
+            const c = (listing.externalContactJson ?? {}) as Record<string, string | null | undefined>;
+            return (
+              <>
+                <p className="font-semibold">{c.name}</p>
+                {c.phone && (
+                  <p className="mt-1 text-sm">
+                    <span className="text-text-muted">{t('phone')}: </span>
+                    <a href={`tel:${c.phone}`} className="text-primary">{c.phone}</a>
+                  </p>
+                )}
+                {c.email && (
+                  <p className="mt-1 text-sm">
+                    <span className="text-text-muted">{t('email')}: </span>
+                    <a href={`mailto:${c.email}`} className="text-primary">{c.email}</a>
+                  </p>
+                )}
+                {c.url && (
+                  <p className="mt-1 text-sm">
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                      {c.url}
+                    </a>
+                  </p>
+                )}
+                <p className="mt-3 text-xs text-text-muted">{t('contactHint')}</p>
+              </>
+            );
+          })()
+        ) : listing.owner ? (
           <>
             <p className="font-semibold">{listing.owner.name}</p>
             {listing.owner.phone && (
@@ -70,13 +105,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             )}
             <p className="mt-3 text-xs text-text-muted">{t('contactHint')}</p>
           </>
-        ) : (
-          <p className="text-sm text-text-muted">
-            <Link href="/login" className="text-primary underline">
-              {t('loginToSeeContact')}
-            </Link>
-          </p>
-        )}
+        ) : null}
       </aside>
     </main>
   );
