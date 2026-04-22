@@ -116,6 +116,20 @@
         "delete": "Eliminar"
       }
     },
+    "suggestions": {
+      "title": "Sugerencias de profesionales",
+      "empty": "No hay sugerencias pendientes.",
+      "status": {
+        "pending": "Pendiente",
+        "accepted": "Aceptada",
+        "rejected": "Rechazada"
+      },
+      "actions": {
+        "accept": "Aceptar y crear servicio",
+        "reject": "Rechazar",
+        "rejectNote": "Motivo (opcional)"
+      }
+    },
     "externalServices": {
       "title": "Servicios externos",
       "newCta": "Añadir servicio externo",
