@@ -98,6 +98,33 @@
       "postedBy": "Publicado por",
       "postedAt": "Publicado"
     },
+    "account": {
+      "title": "Mi cuenta",
+      "subtitle": "Tus publicaciones",
+      "noListings": "Todavía no tenés publicaciones.",
+      "newCta": "Publicar una nueva",
+      "tabs": {
+        "active": "Activas",
+        "sold": "Vendidas",
+        "hidden": "Ocultas"
+      },
+      "actions": {
+        "edit": "Editar",
+        "markSold": "Marcar vendido",
+        "hide": "Ocultar",
+        "unhide": "Mostrar de nuevo",
+        "delete": "Eliminar",
+        "confirmDeleteTitle": "¿Eliminar esta publicación?",
+        "confirmDeleteBody": "Esta acción no se puede deshacer.",
+        "confirmDeleteYes": "Sí, eliminar",
+        "confirmDeleteNo": "Cancelar"
+      },
+      "edit": {
+        "title": "Editar publicación",
+        "save": "Guardar cambios",
+        "cancel": "Cancelar"
+      }
+    },
     "new": {
       "title": "Publicar",
       "step": "Paso {n} de {total}",

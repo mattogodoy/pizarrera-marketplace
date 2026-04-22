@@ -1,0 +1,104 @@
+import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import { getTranslations } from 'next-intl/server';
+import { auth } from '@/lib/auth';
+import { listOwnListings } from '@/features/listings/queries';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/listings/EmptyState';
+import {
+  setListingStateAction,
+  deleteListingAction,
+} from '@/features/listings/actions';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const session = await auth().catch(() => null);
+  if (!session?.user?.id) redirect('/login?next=/account');
+  const { tab } = await searchParams;
+  const tabFilter = tab === 'sold' || tab === 'hidden' ? tab : 'active';
+  const listings = await listOwnListings(session.user.id);
+  const shown = listings.filter((l) => l.state === tabFilter);
+  const t = await getTranslations('listings.account');
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-8">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
+          <p className="text-sm text-text-muted">{t('subtitle')}</p>
+        </div>
+        <Link href="/new-listing" className="inline-flex">
+          <Button>{t('newCta')}</Button>
+        </Link>
+      </div>
+
+      <div className="flex gap-2 text-sm mb-4">
+        {(['active', 'sold', 'hidden'] as const).map((s) => (
+          <Link
+            key={s}
+            href={`/account?tab=${s}`}
+            className={`rounded-full px-3 py-1 ${tabFilter === s ? 'bg-primary text-primary-fg' : 'bg-surface text-text'}`}
+          >
+            {t(`tabs.${s}`)}
+          </Link>
+        ))}
+      </div>
+
+      {shown.length === 0 ? (
+        <EmptyState title={t('noListings')} />
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {shown.map((l) => {
+            const cover = l.images[0];
+            return (
+              <li key={l.id} className="rounded-2xl bg-surface p-3 shadow-sm flex gap-3 items-center">
+                <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-mint-soft flex-shrink-0">
+                  {cover && <Image src={`/${cover.path}`} alt={l.title} fill sizes="80px" className="object-cover" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <Link href={`/listing/${l.id}`} className="font-semibold hover:text-primary block truncate">
+                    {l.title}
+                  </Link>
+                  <p className="text-xs text-text-muted">
+                    {l.kind === 'product'
+                      ? l.isFree
+                        ? 'Gratis'
+                        : l.priceCents != null
+                          ? `€${Math.round(l.priceCents / 100)}`
+                          : '—'
+                      : '—'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <Link href={`/account/${l.id}/edit`}>
+                    <Button variant="secondary">{t('actions.edit')}</Button>
+                  </Link>
+                  {l.state === 'active' && l.kind === 'product' && (
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'sold'); }}>
+                      <Button variant="secondary" type="submit">{t('actions.markSold')}</Button>
+                    </form>
+                  )}
+                  {l.state !== 'hidden' && (
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'hidden'); }}>
+                      <Button variant="secondary" type="submit">{t('actions.hide')}</Button>
+                    </form>
+                  )}
+                  {l.state === 'hidden' && (
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'active'); }}>
+                      <Button variant="secondary" type="submit">{t('actions.unhide')}</Button>
+                    </form>
+                  )}
+                  <form action={async () => { 'use server'; await deleteListingAction(l.id); }}>
+                    <Button variant="danger" type="submit">{t('actions.delete')}</Button>
+                  </form>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </main>
+  );
+}
