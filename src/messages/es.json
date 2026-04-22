@@ -176,6 +176,32 @@
         "ban": "Banear al vendedor",
         "dismiss": "Descartar"
       }
+    },
+    "audit": {
+      "title": "Auditoría",
+      "empty": "No hay acciones registradas.",
+      "columns": {
+        "when": "Cuándo",
+        "who": "Quién",
+        "what": "Acción",
+        "target": "Objetivo",
+        "notes": "Notas"
+      },
+      "actions": {
+        "approved_user": "Aprobó un usuario",
+        "rejected_user": "Rechazó un usuario",
+        "promoted_admin": "Dio privilegios de admin",
+        "demoted_admin": "Quitó privilegios de admin",
+        "deleted_user": "Eliminó un usuario",
+        "edited_listing": "Editó una publicación",
+        "deleted_listing": "Eliminó una publicación",
+        "created_external_service": "Creó un servicio externo",
+        "accepted_suggestion": "Aceptó una sugerencia",
+        "rejected_suggestion": "Rechazó una sugerencia",
+        "hid_listing_via_report": "Ocultó una publicación (reporte)",
+        "banned_user": "Baneó a un usuario",
+        "dismissed_report": "Descartó un reporte"
+      }
     }
   },
   "errors": {
