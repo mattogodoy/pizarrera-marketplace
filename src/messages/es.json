@@ -19,7 +19,7 @@
       "email": "Correo electrónico",
       "phone": "Teléfono",
       "address": "Dirección (opcional)",
-      "addressHint": "Si la completás, se mostrará en tus publicaciones.",
+      "addressHint": "Si la completas, se mostrará en tus publicaciones.",
       "password": "Contraseña",
       "passwordHint": "Mínimo 8 caracteres.",
       "submit": "Crear cuenta",
@@ -34,7 +34,7 @@
       "errors": {
         "invalid": "Correo o contraseña incorrectos.",
         "pending": "Tu cuenta está pendiente de aprobación.",
-        "rejected": "Tu cuenta fue rechazada. Contactá al administrador.",
+        "rejected": "Tu cuenta fue rechazada. Contacta con el administrador.",
         "deleted": "Esta cuenta fue eliminada."
       }
     }
@@ -58,18 +58,18 @@
     }
   },
   "errors": {
-    "generic": "Algo salió mal. Por favor intentá de nuevo o contactá al administrador.",
+    "generic": "Algo salió mal. Por favor, inténtalo de nuevo o contacta con el administrador.",
     "notFound": "No encontramos esta página."
   },
   "listings": {
-    "emptyHome": "Todavía no hay publicaciones. ¡Publicá la primera!",
+    "emptyHome": "Todavía no hay publicaciones. ¡Publica la primera!",
     "emptySearch": "No encontramos nada que coincida con tu búsqueda.",
     "filters": {
       "all": "Todos",
       "products": "Productos",
       "services": "Servicios",
       "search": "Buscar productos o servicios…",
-      "onlyFree": "Sólo gratis",
+      "onlyFree": "Solo gratis",
       "minPrice": "Precio mínimo",
       "maxPrice": "Precio máximo",
       "sort": "Ordenar",
@@ -87,8 +87,8 @@
     },
     "detail": {
       "contact": "Contacto",
-      "contactHint": "Contactá con el vendedor directamente por teléfono, WhatsApp o email.",
-      "loginToSeeContact": "Iniciá sesión para ver la información de contacto.",
+      "contactHint": "Contacta con el vendedor directamente por teléfono, WhatsApp o email.",
+      "loginToSeeContact": "Inicia sesión para ver la información de contacto.",
       "reportLink": "Reportar publicación",
       "free": "Gratis",
       "consult": "Consultar",
@@ -102,7 +102,7 @@
     "account": {
       "title": "Mi cuenta",
       "subtitle": "Tus publicaciones",
-      "noListings": "Todavía no tenés publicaciones.",
+      "noListings": "Todavía no tienes publicaciones.",
       "newCta": "Publicar una nueva",
       "tabs": {
         "active": "Activas",
@@ -136,15 +136,15 @@
       },
       "titleField": {
         "label": "Título",
-        "hint": "Describilo en pocas palabras (ej: \"Bicicleta de montaña\")."
+        "hint": "Descríbelo en pocas palabras (ej: \"Bicicleta de montaña\")."
       },
       "description": {
         "label": "Descripción",
-        "hint": "Contá cómo está, qué detalles tiene, por qué lo vendés o lo ofrecés."
+        "hint": "Cuenta cómo está, qué detalles tiene, por qué lo vendes o lo ofreces."
       },
       "price": {
         "label": "Precio",
-        "hintProduct": "En euros. Si querés regalarlo, marcá la opción \"Gratis\".",
+        "hintProduct": "En euros. Si quieres regalarlo, marca la opción \"Gratis\".",
         "free": "Lo regalo (gratis)"
       },
       "category": {
@@ -156,13 +156,13 @@
         "hintProduct": "Hasta 5 fotos. La primera es la principal.",
         "hintService": "Hasta 3 fotos. La primera es la principal.",
         "add": "Agregar fotos",
-        "dropOrPick": "Arrastrá fotos aquí o hacé click",
+        "dropOrPick": "Arrastra fotos aquí o haz clic",
         "uploading": "Subiendo…",
         "remove": "Quitar",
         "moveLeft": "Mover a la izquierda",
         "moveRight": "Mover a la derecha",
         "cover": "Principal",
-        "reorderHint": "Arrastrá las fotos para cambiar el orden. La primera es la principal."
+        "reorderHint": "Arrastra las fotos para cambiar el orden. La primera es la principal."
       },
       "review": {
         "title": "¿Todo correcto?",
@@ -173,12 +173,12 @@
         "next": "Siguiente"
       },
       "errors": {
-        "invalid": "Revisá los datos.",
-        "rateLimited": "Estás publicando muy rápido. Probá en un rato.",
-        "error": "Algo falló. Intentá de nuevo.",
-        "uploadFailed": "No pudimos subir la foto. Intentá otra vez."
+        "invalid": "Revisa los datos.",
+        "rateLimited": "Estás publicando muy rápido. Prueba en un rato.",
+        "error": "Algo falló. Inténtalo de nuevo.",
+        "uploadFailed": "No pudimos subir la foto. Inténtalo otra vez."
       },
-      "banner": "Publicar un artículo es sencillo. Si te atascás, llamá o escribile al administrador."
+      "banner": "Publicar un artículo es sencillo. Si te atascas, llama o escribe al administrador."
     }
   },
   "categories": {

@@ -34,7 +34,7 @@ export function SignupForm() {
           if (r.ok === false) {
             if (r.fieldErrors) setErrors(r.fieldErrors);
             if (r.code === 'duplicate') setBanner('Ya existe una cuenta con ese correo.');
-            if (r.code === 'error') setBanner('Algo falló. Intentá de nuevo.');
+            if (r.code === 'error') setBanner('Algo falló. Inténtalo de nuevo.');
           }
         });
       }}
