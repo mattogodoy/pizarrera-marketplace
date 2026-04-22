@@ -12,6 +12,17 @@ export function Footer() {
           Privacidad
         </Link>
       </div>
+      <p className="mt-2">
+        Creado por{' '}
+        <a
+          href="https://matto.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-primary"
+        >
+          Matto
+        </a>
+      </p>
     </footer>
   );
 }
