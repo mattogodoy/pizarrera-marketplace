@@ -277,6 +277,26 @@
       "banner": "Publicar un artículo es sencillo. Si te atascas, llama o escribe al administrador."
     }
   },
+  "suggestions": {
+    "title": "Sugerir un profesional",
+    "subtitle": "¿Conoces a alguien que hace bien su trabajo? Compártelo con los vecinos.",
+    "form": {
+      "name": "Nombre del profesional o empresa",
+      "category": "Categoría",
+      "contact": "Cómo contactar",
+      "contactHint": "Teléfono, correo o página web. Puedes poner varios.",
+      "notes": "Notas (opcional)",
+      "notesHint": "Cuéntanos qué hace y por qué lo recomiendas.",
+      "submit": "Enviar sugerencia"
+    },
+    "success": "¡Gracias! Los administradores revisarán tu sugerencia.",
+    "errors": {
+      "invalid": "Revisa los datos.",
+      "rateLimited": "Has enviado muchas sugerencias seguidas. Espera un rato.",
+      "forbidden": "Necesitas una cuenta aprobada para sugerir profesionales.",
+      "error": "Algo salió mal. Inténtalo otra vez."
+    }
+  },
   "categories": {
     "product": {
       "FURNITURE": "Muebles",
