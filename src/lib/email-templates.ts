@@ -36,6 +36,13 @@ export function accountRejectedEmail(args: { name: string; note?: string }): Tpl
   return { subject, text, html };
 }
 
+export function passwordResetEmail(args: { name: string; resetUrl: string }): Tpl {
+  const subject = 'Restablecer tu contraseña';
+  const text = `Hola ${args.name},\n\nRecibimos una solicitud para restablecer tu contraseña en La Pizarrera. Úsalo dentro de una hora: ${args.resetUrl}\n\nSi no fuiste tú, ignora este correo.`;
+  const html = `<p>Hola <strong>${escapeHtml(args.name)}</strong>,</p><p>Recibimos una solicitud para restablecer tu contraseña en La Pizarrera. El siguiente enlace es válido durante una hora:</p><p><a href="${args.resetUrl}">Restablecer contraseña</a></p><p>Si no fuiste tú, puedes ignorar este correo.</p>`;
+  return { subject, text, html };
+}
+
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 }
