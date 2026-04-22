@@ -55,7 +55,8 @@
       "goToLogin": "Iniciar sesión",
       "errors": {
         "invalid": "El enlace no es válido o ya expiró. Pide uno nuevo.",
-        "tokenMissing": "El enlace está incompleto. Usa el que recibiste por correo."
+        "tokenMissing": "El enlace está incompleto. Usa el que recibiste por correo.",
+        "generic": "Revisa los datos."
       }
     }
   },

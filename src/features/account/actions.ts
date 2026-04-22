@@ -1,6 +1,5 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { auth, signOut } from '@/lib/auth';
 import {
@@ -64,6 +63,7 @@ export async function changePasswordAction(
 export async function selfDeleteAction() {
   const userId = await requireSessionUserId();
   await selfDeleteUser({ userId });
+  // signOut throws a NEXT_REDIRECT internally when redirectTo is set,
+  // so nothing after this line runs.
   await signOut({ redirectTo: '/' });
-  redirect('/');
 }

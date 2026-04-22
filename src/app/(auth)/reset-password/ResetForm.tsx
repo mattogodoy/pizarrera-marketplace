@@ -40,7 +40,7 @@ export function ResetForm({ token }: { token: string | null }) {
             password: String(fd.get('password') ?? ''),
           });
           if (!r.ok) {
-            setBanner(r.code === 'invalid_token' ? t('errors.invalid') : 'Revisa los datos.');
+            setBanner(r.code === 'invalid_token' ? t('errors.invalid') : t('errors.generic'));
             return;
           }
           setDone(true);
