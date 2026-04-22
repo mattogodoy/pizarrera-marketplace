@@ -26,4 +26,5 @@ export const limiters = {
   passwordReset: createRateLimiter({ limit: 3, windowMs: 60 * 60 * 1000 }),
   suggestion: createRateLimiter({ limit: 5, windowMs: 60 * 60 * 1000 }),
   createListing: createRateLimiter({ limit: 20, windowMs: 60 * 60 * 1000 }),
+  upload: createRateLimiter({ limit: 100, windowMs: 60 * 60 * 1000 }),
 };
