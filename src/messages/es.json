@@ -163,7 +163,13 @@
         "moveLeft": "Mover a la izquierda",
         "moveRight": "Mover a la derecha",
         "cover": "Principal",
-        "reorderHint": "Arrastra las fotos para cambiar el orden. La primera es la principal."
+        "reorderHint": "Arrastra las fotos para cambiar el orden. La primera es la principal.",
+        "errorTooLarge": "La foto es demasiado grande. El máximo es {maxMb} MB.",
+        "errorBadFormat": "Formato no soportado. Usa JPG, PNG, WEBP o HEIC.",
+        "errorInvalidImage": "No pudimos procesar esa foto. Prueba con otra.",
+        "errorRateLimited": "Estás subiendo fotos muy rápido. Espera un momento.",
+        "errorUnauthorized": "Vuelve a iniciar sesión para subir fotos.",
+        "errorGeneric": "No pudimos subir la foto. Inténtalo otra vez."
       },
       "review": {
         "title": "¿Todo correcto?",

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { IMAGE_MAX_UPLOAD_BYTES, IMAGE_MAX_UPLOAD_MB } from '@/features/listings/constants';
 
 export type Photo = { path: string; sortOrder: number };
 
@@ -12,13 +13,41 @@ type Props = {
   onChange: (photos: Photo[]) => void;
 };
 
+type UploadErrorCode =
+  | 'file_too_large'
+  | 'bad_mime'
+  | 'invalid_image'
+  | 'rate_limited'
+  | 'unauthorized'
+  | 'file_missing'
+  | 'unknown';
+
 export function PhotoUploader({ photos, maxImages, onChange }: Props) {
-  const t = useTranslations('listings.new');
+  const t = useTranslations('listings.new.photos');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragOverOuter, setDragOverOuter] = useState(false);
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+
+  function messageFor(code: UploadErrorCode): string {
+    switch (code) {
+      case 'file_too_large':
+        return t('errorTooLarge', { maxMb: IMAGE_MAX_UPLOAD_MB });
+      case 'bad_mime':
+        return t('errorBadFormat');
+      case 'invalid_image':
+        return t('errorInvalidImage');
+      case 'rate_limited':
+        return t('errorRateLimited');
+      case 'unauthorized':
+        return t('errorUnauthorized');
+      case 'file_missing':
+      case 'unknown':
+      default:
+        return t('errorGeneric');
+    }
+  }
 
   async function processFiles(files: File[]) {
     if (!files.length) return;
@@ -29,16 +58,30 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
       for (const f of files) {
         if (current.length >= maxImages) break;
         if (!f.type.startsWith('image/')) continue;
+        // Client-side size check: fail fast instead of uploading megabytes
+        // just to get a 413 back.
+        if (f.size > IMAGE_MAX_UPLOAD_BYTES) {
+          setError(messageFor('file_too_large'));
+          continue;
+        }
         const form = new FormData();
         form.append('file', f);
         const r = await fetch('/api/uploads', { method: 'POST', body: form });
-        if (!r.ok) throw new Error('upload_failed');
+        if (!r.ok) {
+          let code: UploadErrorCode = 'unknown';
+          try {
+            const body = (await r.json()) as { error?: UploadErrorCode };
+            if (body.error) code = body.error;
+          } catch {
+            // non-JSON body — keep 'unknown'
+          }
+          setError(messageFor(code));
+          continue;
+        }
         const json = (await r.json()) as { path: string };
         current = [...current, { path: json.path, sortOrder: current.length }];
         onChange(current);
       }
-    } catch {
-      setError(t('errors.uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -86,7 +129,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
       {error && <p className="mb-2 rounded-lg bg-red-50 p-2 text-sm text-red-800">{error}</p>}
 
       {photos.length > 1 && (
-        <p className="mb-2 text-xs text-text-muted">{t('photos.reorderHint')}</p>
+        <p className="mb-2 text-xs text-text-muted">{t('reorderHint')}</p>
       )}
 
       <div
@@ -137,7 +180,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
 
               {i === 0 && (
                 <span className="absolute top-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-fg">
-                  {t('photos.cover')}
+                  {t('cover')}
                 </span>
               )}
 
@@ -148,7 +191,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
                     onClick={(e) => { e.stopPropagation(); moveTo(i, i - 1); }}
                     disabled={i === 0}
                     className="rounded bg-surface/90 px-1.5 py-0.5 text-sm leading-none disabled:opacity-30"
-                    aria-label={t('photos.moveLeft')}
+                    aria-label={t('moveLeft')}
                   >
                     ‹
                   </button>
@@ -157,7 +200,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
                     onClick={(e) => { e.stopPropagation(); moveTo(i, i + 1); }}
                     disabled={i === photos.length - 1}
                     className="rounded bg-surface/90 px-1.5 py-0.5 text-sm leading-none disabled:opacity-30"
-                    aria-label={t('photos.moveRight')}
+                    aria-label={t('moveRight')}
                   >
                     ›
                   </button>
@@ -167,7 +210,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
                   onClick={(e) => { e.stopPropagation(); removeAt(i); }}
                   className="rounded bg-surface/90 px-1.5 py-0.5 text-[11px] leading-none"
                 >
-                  {t('photos.remove')}
+                  {t('remove')}
                 </button>
               </div>
             </div>
@@ -184,7 +227,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
               onChange={handleFileInput}
               disabled={uploading}
             />
-            <span>{uploading ? t('photos.uploading') : t('photos.dropOrPick')}</span>
+            <span>{uploading ? t('uploading') : t('dropOrPick')}</span>
           </label>
         )}
       </div>
