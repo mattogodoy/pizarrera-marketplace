@@ -74,6 +74,10 @@ export async function deleteUser({ adminId, userId }: Args): Promise<User> {
         data: { status: 'deleted', email: anon, isAdmin: false },
       });
       await tx.listing.updateMany({ where: { ownerId: userId }, data: { state: 'hidden' } });
+      await tx.passwordResetToken.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: new Date() },
+      });
       return { result, snapshot: { email: before.email, name: before.name, phone: before.phone } };
     },
   );

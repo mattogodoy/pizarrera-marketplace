@@ -130,11 +130,13 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
               variant="danger"
               type="button"
               onClick={() => {
-                if (initial.id) {
-                  deleteExternalServiceAction(initial.id).then(() => {
-                    router.push('/admin/external-services');
-                  });
-                }
+                if (!initial.id) return;
+                deleteExternalServiceAction(initial.id).catch((err: { digest?: string }) => {
+                  // Server actions signal redirects by throwing a digest marker;
+                  // re-throw so Next can perform the navigation.
+                  if (typeof err?.digest === 'string' && err.digest.startsWith('NEXT_REDIRECT')) throw err;
+                  setBanner(t('errors.error'));
+                });
               }}
             >
               {t('delete')}

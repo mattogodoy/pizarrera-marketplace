@@ -16,5 +16,5 @@ export async function rejectSuggestionAction(suggestionId: string, note?: string
   const adminId = await requireAdminId();
   await rejectSuggestion({ adminId, suggestionId, note });
   revalidatePath('/admin/suggestions');
-  revalidatePath(`/admin/suggestions/${suggestionId}`);
+  redirect('/admin/suggestions');
 }

@@ -37,6 +37,10 @@ export async function banOwnerByReport({ adminId, reportId }: Args): Promise<voi
           data: { status: 'deleted', email: anon, isAdmin: false },
         });
         await tx.listing.updateMany({ where: { ownerId }, data: { state: 'hidden' } });
+        await tx.passwordResetToken.updateMany({
+          where: { userId: ownerId, consumedAt: null },
+          data: { consumedAt: new Date() },
+        });
         await tx.report.update({ where: { id: reportId }, data: { resolvedAt: new Date(), resolvedById: adminId } });
         return { result: undefined, snapshot: { ownerEmail: before.email, ownerName: before.name, listingTitle: report.listing.title } };
       }
