@@ -1,6 +1,8 @@
 export const PRODUCT_CATEGORIES = [
   'FURNITURE',
   'APPLIANCES',
+  'ELECTRONICS',
+  'COMPUTING',
   'CLOTHING',
   'TOOLS',
   'TOYS',

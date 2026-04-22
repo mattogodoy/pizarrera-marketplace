@@ -180,6 +180,8 @@
     "product": {
       "FURNITURE": "Muebles",
       "APPLIANCES": "Electrodomésticos",
+      "ELECTRONICS": "Electrónica",
+      "COMPUTING": "Informática",
       "CLOTHING": "Ropa",
       "TOOLS": "Herramientas",
       "TOYS": "Juguetes",
