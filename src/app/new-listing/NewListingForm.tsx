@@ -15,8 +15,9 @@ import {
 import { MAX_IMAGES } from '@/features/listings/constants';
 import { createListingAction } from '@/features/listings/actions';
 
-const STEPS = ['kind', 'title', 'description', 'price', 'category', 'photos', 'review'] as const;
-type Step = typeof STEPS[number];
+const PRODUCT_STEPS = ['kind', 'title', 'description', 'price', 'category', 'photos', 'review'] as const;
+const SERVICE_STEPS = ['kind', 'title', 'description', 'category', 'photos', 'review'] as const;
+type Step = typeof PRODUCT_STEPS[number];
 
 type Draft = {
   kind: ListingKind;
@@ -34,7 +35,7 @@ const INITIAL: Draft = {
   description: '',
   priceCents: null,
   isFree: false,
-  category: 'OTHER',
+  category: '',
   images: [],
 };
 
@@ -80,12 +81,37 @@ export function NewListingForm() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(draft)); } catch {/* ignore */}
   }, [draft]);
 
-  const step = STEPS[stepIndex]!;
+  // Services skip the price step — there's no price on a service.
+  const STEPS = draft.kind === 'service' ? SERVICE_STEPS : PRODUCT_STEPS;
+  const clampedIndex = Math.min(stepIndex, STEPS.length - 1);
+  const step = STEPS[clampedIndex]!;
   const maxImages = MAX_IMAGES[draft.kind];
   const tCat = draft.kind === 'service' ? tCatSvc : tCatProd;
   const cats = draft.kind === 'service' ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES;
 
+  function isStepValid(s: Step): boolean {
+    switch (s) {
+      case 'kind':
+        return true;
+      case 'title':
+        return draft.title.trim().length >= 3;
+      case 'description':
+        return draft.description.trim().length >= 10;
+      case 'price':
+        // Products only: either marked free or has a non-negative price.
+        return draft.isFree || (draft.priceCents !== null && draft.priceCents >= 0);
+      case 'category':
+        return draft.category.length > 0 && draft.category !== '';
+      case 'photos':
+        return draft.images.length >= 1;
+      case 'review':
+        return true;
+    }
+  }
+  const canAdvance = isStepValid(step);
+
   function next() {
+    if (!canAdvance) return;
     setStepIndex((i) => Math.min(i + 1, STEPS.length - 1));
   }
   function back() {
@@ -122,11 +148,11 @@ export function NewListingForm() {
 
   return (
     <div>
-      <p className="text-xs text-text-muted">{t('step', { n: stepIndex + 1, total: STEPS.length })}</p>
+      <p className="text-xs text-text-muted">{t('step', { n: clampedIndex + 1, total: STEPS.length })}</p>
       <div className="h-1 bg-mint-soft mt-1 rounded-full">
         <div
           className="h-full bg-primary rounded-full"
-          style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
+          style={{ width: `${((clampedIndex + 1) / STEPS.length) * 100}%` }}
         />
       </div>
 
@@ -141,14 +167,14 @@ export function NewListingForm() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => dispatch({ type: 'set', patch: { kind: 'product', category: 'OTHER' } })}
+                onClick={() => dispatch({ type: 'set', patch: { kind: 'product', category: '' } })}
                 className={`rounded-2xl border p-6 text-left ${draft.kind === 'product' ? 'border-primary bg-mint-soft' : 'border-text-muted/30 bg-surface'}`}
               >
                 <p className="font-semibold">{t('kind.product')}</p>
               </button>
               <button
                 type="button"
-                onClick={() => dispatch({ type: 'set', patch: { kind: 'service', category: 'OTHER', priceCents: null, isFree: false } })}
+                onClick={() => dispatch({ type: 'set', patch: { kind: 'service', category: '', priceCents: null, isFree: false } })}
                 className={`rounded-2xl border p-6 text-left ${draft.kind === 'service' ? 'border-primary bg-mint-soft' : 'border-text-muted/30 bg-surface'}`}
               >
                 <p className="font-semibold">{t('kind.service')}</p>
@@ -158,7 +184,11 @@ export function NewListingForm() {
         )}
 
         {step === 'title' && (
-          <Field id="title" label={t('titleField.label')} hint={t('titleField.hint')}>
+          <Field
+            id="title"
+            label={t('titleField.label')}
+            hint={draft.kind === 'product' ? t('titleField.hintProduct') : t('titleField.hintService')}
+          >
             <Input
               id="title"
               value={draft.title}
@@ -183,7 +213,7 @@ export function NewListingForm() {
           </Field>
         )}
 
-        {step === 'price' && draft.kind === 'product' && (
+        {step === 'price' && (
           <div className="flex flex-col gap-4">
             <Field id="price" label={t('price.label')} hint={t('price.hintProduct')}>
               <div className="flex items-center gap-2">
@@ -220,10 +250,6 @@ export function NewListingForm() {
               <span>{t('price.free')}</span>
             </label>
           </div>
-        )}
-
-        {step === 'price' && draft.kind === 'service' && (
-          <p className="text-sm text-text-muted">{t('price.hintProduct')}</p>
         )}
 
         {step === 'category' && (
@@ -279,11 +305,11 @@ export function NewListingForm() {
       </div>
 
       <div className="mt-8 flex justify-between">
-        <Button variant="ghost" onClick={back} disabled={stepIndex === 0}>
+        <Button variant="ghost" onClick={back} disabled={clampedIndex === 0}>
           {t('nav.back')}
         </Button>
-        {stepIndex < STEPS.length - 1 ? (
-          <Button onClick={next}>{t('nav.next')}</Button>
+        {clampedIndex < STEPS.length - 1 ? (
+          <Button onClick={next} disabled={!canAdvance}>{t('nav.next')}</Button>
         ) : (
           <Button onClick={submit} disabled={submitting}>
             {t('review.submit')}

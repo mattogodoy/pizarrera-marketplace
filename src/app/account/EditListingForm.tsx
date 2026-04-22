@@ -67,7 +67,11 @@ export function EditListingForm({ listing }: Props) {
     <div className="flex flex-col gap-5">
       {banner && <p className="rounded-lg bg-red-50 text-red-800 text-sm p-3">{banner}</p>}
 
-      <Field id="title" label={t('titleField.label')} hint={t('titleField.hint')}>
+      <Field
+        id="title"
+        label={t('titleField.label')}
+        hint={listing.kind === 'product' ? t('titleField.hintProduct') : t('titleField.hintService')}
+      >
         <Input id="title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </Field>
 

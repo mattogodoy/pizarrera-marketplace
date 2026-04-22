@@ -136,7 +136,8 @@
       },
       "titleField": {
         "label": "Título",
-        "hint": "Descríbelo en pocas palabras (ej: \"Bicicleta de montaña\")."
+        "hintProduct": "Descríbelo en pocas palabras (ej: \"Bicicleta de montaña\").",
+        "hintService": "Descríbelo en pocas palabras (ej: \"Jardinero\")."
       },
       "description": {
         "label": "Descripción",
