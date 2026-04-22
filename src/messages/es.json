@@ -35,7 +35,27 @@
         "invalid": "Correo o contraseña incorrectos.",
         "pending": "Tu cuenta está pendiente de aprobación.",
         "rejected": "Tu cuenta fue rechazada. Contacta con el administrador.",
-        "deleted": "Esta cuenta fue eliminada."
+        "deleted": "Esta cuenta fue eliminada.",
+        "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
+      }
+    },
+    "forgot": {
+      "title": "Restablecer contraseña",
+      "hint": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
+      "email": "Correo electrónico",
+      "submit": "Enviar enlace",
+      "success": "Si la dirección está registrada, en unos minutos recibirás un correo con el enlace."
+    },
+    "reset": {
+      "title": "Elegir nueva contraseña",
+      "password": "Contraseña nueva",
+      "passwordHint": "Mínimo 8 caracteres.",
+      "submit": "Guardar y entrar",
+      "success": "Contraseña actualizada. Ya puedes iniciar sesión con la nueva.",
+      "goToLogin": "Iniciar sesión",
+      "errors": {
+        "invalid": "El enlace no es válido o ya expiró. Pide uno nuevo.",
+        "tokenMissing": "El enlace está incompleto. Usa el que recibiste por correo."
       }
     }
   },

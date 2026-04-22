@@ -34,6 +34,7 @@ export function LoginForm() {
               pending: t('errors.pending'),
               rejected: t('errors.rejected'),
               deleted: t('errors.deleted'),
+              rate_limited: t('errors.rateLimited'),
             };
             setError(map[marker] ?? t('errors.invalid'));
             return;
@@ -51,6 +52,9 @@ export function LoginForm() {
         <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </Field>
       <Button type="submit" className="w-full">{t('submit')}</Button>
+      <a href="/forgot-password" className="text-center text-sm text-text-muted hover:text-primary">
+        {t('forgot')}
+      </a>
     </form>
   );
 }
