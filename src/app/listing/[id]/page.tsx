@@ -1,0 +1,83 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { auth } from '@/lib/auth';
+import { getListingById } from '@/features/listings/queries';
+import { PhotoCarousel } from '@/components/listings/PhotoCarousel';
+
+export const dynamic = 'force-dynamic';
+
+export default async function ListingDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const listing = await getListingById(id);
+  if (!listing || listing.state === 'hidden') notFound();
+
+  const session = await auth().catch(() => null);
+  const isApproved = !!session?.user?.id;
+  const t = await getTranslations('listings.detail');
+  const tCard = await getTranslations('listings.card');
+  const tCat = await getTranslations(`categories.${listing.kind}`);
+
+  const price =
+    listing.kind === 'service'
+      ? t('consult')
+      : listing.isFree
+        ? t('free')
+        : new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(
+            (listing.priceCents ?? 0) / 100,
+          );
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-8 grid gap-6 md:grid-cols-[2fr_1fr]">
+      <div className="md:col-span-2">
+        <PhotoCarousel images={listing.images} title={listing.title} />
+      </div>
+      <div>
+        <h1 className="text-2xl font-bold">{listing.title}</h1>
+        <div className="mt-2 flex items-center gap-3">
+          <span className="text-primary font-bold text-2xl">{price}</span>
+          {listing.state === 'sold' && (
+            <span className="rounded-full bg-text text-surface text-xs font-semibold px-2 py-1">{tCard('sold')}</span>
+          )}
+        </div>
+        <p className="mt-4 whitespace-pre-wrap text-text">{listing.description}</p>
+        <p className="mt-4 text-sm text-text-muted">
+          {t('categoryLabel')}: {tCat(listing.category)}
+        </p>
+      </div>
+      <aside className="rounded-2xl bg-surface p-4 shadow-sm">
+        <h2 className="text-sm uppercase tracking-wider text-text-muted mb-3">{t('contact')}</h2>
+        {isApproved && listing.owner ? (
+          <>
+            <p className="font-semibold">{listing.owner.name}</p>
+            {listing.owner.phone && (
+              <p className="mt-1 text-sm">
+                <span className="text-text-muted">{t('phone')}: </span>
+                <a href={`tel:${listing.owner.phone}`} className="text-primary">{listing.owner.phone}</a>
+              </p>
+            )}
+            {listing.owner.email && (
+              <p className="mt-1 text-sm">
+                <span className="text-text-muted">{t('email')}: </span>
+                <a href={`mailto:${listing.owner.email}`} className="text-primary">{listing.owner.email}</a>
+              </p>
+            )}
+            {listing.owner.address && (
+              <p className="mt-1 text-sm">
+                <span className="text-text-muted">{t('address')}: </span>
+                {listing.owner.address}
+              </p>
+            )}
+            <p className="mt-3 text-xs text-text-muted">{t('contactHint')}</p>
+          </>
+        ) : (
+          <p className="text-sm text-text-muted">
+            <Link href="/login" className="text-primary underline">
+              {t('loginToSeeContact')}
+            </Link>
+          </p>
+        )}
+      </aside>
+    </main>
+  );
+}

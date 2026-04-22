@@ -83,6 +83,20 @@
       "consult": "Consultar",
       "sold": "Vendido",
       "hidden": "Oculto"
+    },
+    "detail": {
+      "contact": "Contacto",
+      "contactHint": "Contactá con el vendedor directamente por teléfono, WhatsApp o email.",
+      "loginToSeeContact": "Iniciá sesión para ver la información de contacto.",
+      "reportLink": "Reportar publicación",
+      "free": "Gratis",
+      "consult": "Consultar",
+      "phone": "Teléfono",
+      "email": "Correo",
+      "address": "Dirección",
+      "categoryLabel": "Categoría",
+      "postedBy": "Publicado por",
+      "postedAt": "Publicado"
     }
   },
   "categories": {
