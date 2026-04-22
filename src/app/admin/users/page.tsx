@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import { listUsers } from '@/features/admin/users/queries';
 import type { UserStatus } from '@prisma/client';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminUsersPage({
   searchParams,
 }: {

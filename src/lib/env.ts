@@ -19,4 +19,14 @@ export function loadEnv(src: NodeJS.ProcessEnv = process.env): Env {
   return Schema.parse(src);
 }
 
-export const env: Env = loadEnv();
+// During `next build` the app is compiled without a real .env (the Dockerfile
+// runs `npm run build` before any env_file is mounted). Skip validation in
+// that phase — loadEnv() still runs at request time, so bad runtime config
+// still fails loud.
+const skipValidation =
+  !!process.env.SKIP_ENV_VALIDATION ||
+  process.env.NEXT_PHASE === 'phase-production-build';
+
+export const env: Env = skipValidation
+  ? (process.env as unknown as Env)
+  : loadEnv();

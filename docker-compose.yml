@@ -18,8 +18,13 @@ services:
 
   migrator:
     build: .
-    command: ["npx", "prisma", "migrate", "deploy"]
+    command: ["node", "/app/node_modules/prisma/build/index.js", "migrate", "deploy"]
     env_file: .env
+    # Inside the compose network, the db service is reachable by its service
+    # name. Override .env's DATABASE_URL (which points at localhost for local
+    # dev outside compose) to keep a single .env file that serves both worlds.
+    environment:
+      DATABASE_URL: postgresql://pizarrera:pizarrera@db:5432/pizarrera
     depends_on:
       db:
         condition: service_healthy
@@ -28,6 +33,8 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql://pizarrera:pizarrera@db:5432/pizarrera
     ports:
       - "3000:3000"
     volumes:

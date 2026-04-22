@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db';
 import { getTranslations } from 'next-intl/server';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDashboardPage() {
   const t = await getTranslations('admin.dashboard');
   const [pending, approved, total] = await Promise.all([
