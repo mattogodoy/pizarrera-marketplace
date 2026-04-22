@@ -311,6 +311,22 @@
       "error": "Algo salió mal. Inténtalo otra vez."
     }
   },
+  "reports": {
+    "title": "Reportar publicación",
+    "intro": "Cuéntanos qué pasa con esta publicación.",
+    "reason": "Motivo",
+    "reasonHint": "Por ejemplo: spam, información incorrecta, contenido inapropiado.",
+    "notes": "Detalles (opcional)",
+    "submit": "Enviar reporte",
+    "success": "Gracias. Los administradores revisarán el reporte.",
+    "linkLabel": "Reportar publicación",
+    "errors": {
+      "invalid": "Revisa los datos.",
+      "forbidden": "Necesitas una cuenta aprobada para reportar.",
+      "rateLimited": "Has enviado muchos reportes seguidos. Espera un rato.",
+      "error": "Algo salió mal. Inténtalo otra vez."
+    }
+  },
   "categories": {
     "product": {
       "FURNITURE": "Muebles",
