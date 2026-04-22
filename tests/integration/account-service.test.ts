@@ -77,4 +77,18 @@ describe('account service', () => {
     const listings = await prisma.listing.findMany({ where: { ownerId: u.id } });
     expect(listings.every((l) => l.state === 'hidden')).toBe(true);
   });
+
+  it('selfDeleteUser burns outstanding reset tokens', async () => {
+    const u = await makeUser();
+    await prisma.passwordResetToken.create({
+      data: {
+        userId: u.id,
+        tokenHash: 'hash-1',
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    await selfDeleteUser({ userId: u.id });
+    const row = await prisma.passwordResetToken.findFirstOrThrow({ where: { userId: u.id } });
+    expect(row.consumedAt).not.toBeNull();
+  });
 });
