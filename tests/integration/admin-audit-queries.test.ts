@@ -4,6 +4,14 @@ import { listAuditActions } from '@/features/admin/audit/queries';
 
 describe('listAuditActions', () => {
   beforeEach(async () => {
+    // Clean everything with FKs to users so the user.deleteMany below doesn't
+    // trip on residue from prior test files (vitest files run serially in this
+    // project but share the same test container).
+    await prisma.report.deleteMany();
+    await prisma.providerSuggestion.deleteMany();
+    await prisma.listingImage.deleteMany();
+    await prisma.listing.deleteMany();
+    await prisma.passwordResetToken.deleteMany();
     await prisma.adminAction.deleteMany();
     await prisma.user.deleteMany();
   });
