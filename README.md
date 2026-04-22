@@ -18,7 +18,11 @@ BOOTSTRAP_ADMIN_PASSWORD=changeme12 \
 npm run dev                       # http://localhost:3000
 ```
 
-Sign in as `admin@local.dev` / `changeme12`. From `/admin/users` you can approve new signups.
+Sign in as `admin@local.dev` / `changeme12`. From `/admin/users` you can approve new signups. Approved users can click **Publicar** in the header to create a listing.
+
+### Storage
+
+Uploaded images are written to `./storage/uploads/YYYY/MM/<uuid>.webp` and served back via the `/uploads/...` route. In Docker this directory is bind-mounted to the `uploads` named volume so images survive container rebuilds. Back up the `uploads` volume alongside `postgres-data`.
 
 > The email must contain a dot after the `@` (e.g., `admin@local.dev`, not `admin@local`) — the login schema validates a standard `user@host.tld` shape.
 
