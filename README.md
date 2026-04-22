@@ -30,6 +30,14 @@ Uploaded images are written to `./storage/uploads/YYYY/MM/<uuid>.webp` and serve
 - Edit name/phone/address/password at `/account/profile`.
 - Delete your account at `/account/delete` (full-page confirmation — soft-delete, listings get hidden).
 
+### Admin queues
+
+- Admin-only — only visible with `is_admin=true`.
+- **External services** at `/admin/external-services` (add plumbers, electricians, etc. as curated listings with `source=external`).
+- **Suggestions** at `/admin/suggestions` (accept → pre-fills the external-service form; reject with an optional note).
+- **Reports** at `/admin/reports` (hide listing, ban owner, or dismiss).
+- **Audit log** at `/admin/audit` — read-only, every admin mutation lands here.
+
 > The email must contain a dot after the `@` (e.g., `admin@local.dev`, not `admin@local`) — the login schema validates a standard `user@host.tld` shape.
 
 > Note: on this machine, Postgres is mapped to port 5433 (5432 was already in use). Update your `.env` `DATABASE_URL` accordingly if you hit a port conflict locally.
