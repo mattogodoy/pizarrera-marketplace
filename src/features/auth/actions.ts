@@ -80,16 +80,18 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
 export async function requestResetAction(
   input: RequestResetInput,
 ): Promise<{ ok: true } | { ok: false; code: 'invalid' | 'rate_limited' }> {
+  const parsed = requestResetSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: 'invalid' };
+
+  // Per-email throttle first — prevents an attacker from burning the per-IP
+  // budget by hammering one address.
+  const perEmail = limiters.passwordReset.check(`reset:email:${parsed.data.email}`);
+  if (!perEmail.allowed) return { ok: true }; // silent no-op
+
   const h = await headers();
   const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
   const gate = limiters.passwordReset.check(`reset:${ip}`);
   if (!gate.allowed) return { ok: false, code: 'rate_limited' };
-
-  const parsed = requestResetSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, code: 'invalid' };
-
-  const perEmail = limiters.passwordReset.check(`reset:email:${parsed.data.email}`);
-  if (!perEmail.allowed) return { ok: true }; // silent no-op — prevents timing enumeration
 
   const result = await requestPasswordReset(parsed.data.email);
   if (result.issued) {
