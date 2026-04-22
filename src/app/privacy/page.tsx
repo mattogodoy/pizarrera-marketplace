@@ -25,14 +25,14 @@ export default function PrivacyPage() {
         <h2 className="mt-8 text-xl font-semibold">Eliminar tu cuenta</h2>
         <p>
           Puedes pedir que se elimine tu cuenta y tus publicaciones escribiendo al
-          administrador. Conservamos un registro mínimo de las acciones administrativas
+          administrador de la web. Conservamos un registro mínimo de las acciones administrativas
           (aprobaciones, bajas) durante el tiempo razonable necesario para la gestión del
           tablón.
         </p>
 
         <h2 className="mt-8 text-xl font-semibold">Contacto</h2>
         <p>
-          Para cualquier consulta sobre tus datos, escribe al administrador de la comunidad.
+          Para cualquier consulta sobre tus datos, escribe al administrador de la web.
         </p>
       </div>
     </main>

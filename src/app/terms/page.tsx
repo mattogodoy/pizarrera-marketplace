@@ -25,7 +25,7 @@ export default function TermsPage() {
 
         <h2 className="mt-8 text-xl font-semibold">Contacto</h2>
         <p>
-          Para cualquier duda o incidencia, escribe al administrador de la comunidad.
+          Para cualquier duda o incidencia, escribe al administrador de la web.
         </p>
       </div>
     </main>
