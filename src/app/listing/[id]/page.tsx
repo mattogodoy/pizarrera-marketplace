@@ -17,6 +17,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
   const t = await getTranslations('listings.detail');
   const tCard = await getTranslations('listings.card');
   const tCat = await getTranslations(`categories.${listing.kind}`);
+  const tReports = await getTranslations('reports');
 
   const price =
     listing.kind === 'service'
@@ -41,6 +42,13 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           )}
         </div>
         <p className="mt-4 whitespace-pre-wrap text-text">{listing.description}</p>
+        {isLoggedIn && (
+          <p className="mt-4">
+            <Link href={`/listing/${listing.id}/report`} className="text-sm text-text-muted hover:text-primary">
+              {tReports('linkLabel')}
+            </Link>
+          </p>
+        )}
         <p className="mt-4 text-sm text-text-muted">
           {t('categoryLabel')}: {tCat(listing.category)}
         </p>
