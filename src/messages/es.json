@@ -59,5 +59,24 @@
   "errors": {
     "generic": "Algo salió mal. Por favor intentá de nuevo o contactá al administrador.",
     "notFound": "No encontramos esta página."
+  },
+  "categories": {
+    "product": {
+      "FURNITURE": "Muebles",
+      "APPLIANCES": "Electrodomésticos",
+      "CLOTHING": "Ropa",
+      "TOOLS": "Herramientas",
+      "TOYS": "Juguetes",
+      "BOOKS": "Libros",
+      "OTHER": "Otros"
+    },
+    "service": {
+      "GARDENING": "Jardinería",
+      "ELECTRICAL_PLUMBING": "Electricidad / Fontanería",
+      "CLEANING": "Limpieza",
+      "REPAIRS": "Reparaciones",
+      "CARE": "Cuidado",
+      "OTHER": "Otros"
+    }
   }
 }
