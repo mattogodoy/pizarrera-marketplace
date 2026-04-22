@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { auth } from '@/lib/auth';
+import { auth, signOut } from '@/lib/auth';
 
 export async function Header() {
   const t = await getTranslations('nav');
@@ -19,7 +19,12 @@ export async function Header() {
             <>
               <Link href="/account">{t('account')}</Link>
               {user.isAdmin && <Link href="/admin">{t('admin')}</Link>}
-              <form action="/api/auth/signout" method="POST">
+              <form
+                action={async () => {
+                  'use server';
+                  await signOut({ redirectTo: '/' });
+                }}
+              >
                 <button type="submit" className="text-text-muted hover:text-primary">
                   {t('logout')}
                 </button>
