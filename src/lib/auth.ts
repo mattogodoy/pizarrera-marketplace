@@ -30,6 +30,8 @@ type AppJWT = {
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   secret: env.NEXTAUTH_SECRET,
+  // Self-hosted behind our own reverse-proxy / port mapping — trust the host header.
+  trustHost: true,
   session: { strategy: 'jwt', maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: '/login' },
   providers: [
