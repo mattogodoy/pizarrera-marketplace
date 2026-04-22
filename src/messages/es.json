@@ -97,6 +97,55 @@
       "categoryLabel": "Categoría",
       "postedBy": "Publicado por",
       "postedAt": "Publicado"
+    },
+    "new": {
+      "title": "Publicar",
+      "step": "Paso {n} de {total}",
+      "kind": {
+        "label": "¿Qué vas a publicar?",
+        "product": "Un objeto",
+        "service": "Un servicio"
+      },
+      "titleField": {
+        "label": "Título",
+        "hint": "Describilo en pocas palabras (ej: \"Bicicleta de montaña\")."
+      },
+      "description": {
+        "label": "Descripción",
+        "hint": "Contá cómo está, qué detalles tiene, por qué lo vendés o lo ofrecés."
+      },
+      "price": {
+        "label": "Precio",
+        "hintProduct": "En euros. Si querés regalarlo, marcá la opción \"Gratis\".",
+        "free": "Lo regalo (gratis)"
+      },
+      "category": {
+        "label": "Categoría",
+        "hint": "Ayuda a los vecinos a encontrarlo."
+      },
+      "photos": {
+        "label": "Fotos",
+        "hintProduct": "Hasta 5 fotos. La primera es la principal.",
+        "hintService": "Hasta 3 fotos. La primera es la principal.",
+        "add": "Agregar fotos",
+        "uploading": "Subiendo…",
+        "remove": "Quitar"
+      },
+      "review": {
+        "title": "¿Todo correcto?",
+        "submit": "Publicar"
+      },
+      "nav": {
+        "back": "Volver",
+        "next": "Siguiente"
+      },
+      "errors": {
+        "invalid": "Revisá los datos.",
+        "rateLimited": "Estás publicando muy rápido. Probá en un rato.",
+        "error": "Algo falló. Intentá de nuevo.",
+        "uploadFailed": "No pudimos subir la foto. Intentá otra vez."
+      },
+      "banner": "Publicar un artículo es sencillo. Si te atascás, llamá o escribile al administrador."
     }
   },
   "categories": {
