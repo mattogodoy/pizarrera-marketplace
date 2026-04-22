@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 function seedApprovedUser(email: string, password: string) {
-  const projectRoot = '/Users/mattog/dev/matto/pizarrera-marketplace';
+  const projectRoot = process.cwd();
   const tmp = join(projectRoot, `.seed-${Date.now()}.cjs`);
   const script = [
     "const { PrismaClient } = require('@prisma/client');",

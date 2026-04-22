@@ -14,7 +14,9 @@ import {
 import { createListingSchema, type CreateListingInput } from './schema';
 import type { ListingState } from '@prisma/client';
 
-async function requireApprovedUser(): Promise<string> {
+// The auth.ts session callback zeroes `session.user.id` for users whose
+// row is missing or not approved — so a truthy id means "currently approved".
+async function requireSessionUserId(): Promise<string> {
   const session = await auth();
   if (!session?.user?.id) throw new Error('unauthorized');
   return session.user.id;
@@ -23,7 +25,7 @@ async function requireApprovedUser(): Promise<string> {
 export async function createListingAction(
   input: CreateListingInput,
 ): Promise<{ ok: true; id: string } | { ok: false; code: 'invalid' | 'rate_limited' | 'error' }> {
-  const userId = await requireApprovedUser().catch(() => null);
+  const userId = await requireSessionUserId().catch(() => null);
   if (!userId) return { ok: false, code: 'error' };
 
   const h = await headers();
@@ -49,7 +51,7 @@ export async function updateListingAction(
   listingId: string,
   input: CreateListingInput,
 ): Promise<{ ok: true } | { ok: false; code: 'invalid' | 'forbidden' | 'error' }> {
-  const userId = await requireApprovedUser().catch(() => null);
+  const userId = await requireSessionUserId().catch(() => null);
   if (!userId) return { ok: false, code: 'forbidden' };
 
   const parsed = createListingSchema.safeParse(input);
@@ -67,7 +69,7 @@ export async function updateListingAction(
 }
 
 export async function setListingStateAction(listingId: string, state: ListingState) {
-  const userId = await requireApprovedUser();
+  const userId = await requireSessionUserId();
   await setListingState({ ownerId: userId, listingId, state });
   revalidatePath(`/listing/${listingId}`);
   revalidatePath('/account');
@@ -75,7 +77,7 @@ export async function setListingStateAction(listingId: string, state: ListingSta
 }
 
 export async function deleteListingAction(listingId: string) {
-  const userId = await requireApprovedUser();
+  const userId = await requireSessionUserId();
   await deleteListing({ ownerId: userId, listingId });
   redirect('/account');
 }

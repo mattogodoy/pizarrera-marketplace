@@ -21,6 +21,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const listings = await listOwnListings(session.user.id);
   const shown = listings.filter((l) => l.state === tabFilter);
   const t = await getTranslations('listings.account');
+  const tCard = await getTranslations('listings.card');
+
+  const priceFormatter = new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  });
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
@@ -64,9 +71,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                   <p className="text-xs text-text-muted">
                     {l.kind === 'product'
                       ? l.isFree
-                        ? 'Gratis'
+                        ? tCard('free')
                         : l.priceCents != null
-                          ? `€${Math.round(l.priceCents / 100)}`
+                          ? priceFormatter.format(l.priceCents / 100)
                           : '—'
                       : '—'}
                   </p>

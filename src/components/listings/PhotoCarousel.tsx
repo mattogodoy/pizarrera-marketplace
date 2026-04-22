@@ -2,9 +2,11 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 export function PhotoCarousel({ images, title }: { images: { path: string }[]; title: string }) {
   const [idx, setIdx] = useState(0);
+  const t = useTranslations('listings.nav');
   if (images.length === 0) return null;
   const current = images[idx]!;
   return (
@@ -23,7 +25,7 @@ export function PhotoCarousel({ images, title }: { images: { path: string }[]; t
               type="button"
               onClick={() => setIdx((i) => (i - 1 + images.length) % images.length)}
               className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface/90 flex items-center justify-center text-xl"
-              aria-label="Anterior"
+              aria-label={t('back')}
             >
               ‹
             </button>
@@ -31,7 +33,7 @@ export function PhotoCarousel({ images, title }: { images: { path: string }[]; t
               type="button"
               onClick={() => setIdx((i) => (i + 1) % images.length)}
               className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface/90 flex items-center justify-center text-xl"
-              aria-label="Siguiente"
+              aria-label={t('next')}
             >
               ›
             </button>

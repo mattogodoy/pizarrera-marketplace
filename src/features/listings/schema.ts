@@ -75,7 +75,12 @@ export const listingSearchSchema = z.object({
   category: z.string().trim().min(1).optional(),
   minPrice: z.coerce.number().int().nonnegative().optional(),
   maxPrice: z.coerce.number().int().nonnegative().optional(),
-  onlyFree: z.coerce.boolean().optional(),
+  // Explicit truthy-literal match. `z.coerce.boolean()` treats any non-empty
+  // string as true, so `?onlyFree=false` would (surprisingly) filter to free.
+  onlyFree: z
+    .string()
+    .transform((v) => v === '1' || v === 'true')
+    .optional(),
   sort: z.enum(['newest', 'priceAsc', 'priceDesc']).default('newest'),
 });
 

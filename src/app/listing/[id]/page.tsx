@@ -13,7 +13,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
   if (!listing || listing.state === 'hidden') notFound();
 
   const session = await auth().catch(() => null);
-  const isApproved = !!session?.user?.id;
+  const isLoggedIn = !!session?.user?.id;
   const t = await getTranslations('listings.detail');
   const tCard = await getTranslations('listings.card');
   const tCat = await getTranslations(`categories.${listing.kind}`);
@@ -47,7 +47,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
       </div>
       <aside className="rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="text-sm uppercase tracking-wider text-text-muted mb-3">{t('contact')}</h2>
-        {isApproved && listing.owner ? (
+        {isLoggedIn && listing.owner ? (
           <>
             <p className="font-semibold">{listing.owner.name}</p>
             {listing.owner.phone && (
