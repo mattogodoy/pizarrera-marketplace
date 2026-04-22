@@ -9,6 +9,7 @@
     "signup": "Crear cuenta",
     "logout": "Cerrar sesión",
     "admin": "Administración",
+    "publish": "Publicar",
     "account": "Mi cuenta"
   },
   "auth": {

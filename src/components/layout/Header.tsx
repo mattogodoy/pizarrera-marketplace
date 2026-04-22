@@ -17,6 +17,12 @@ export async function Header() {
         <nav className="flex items-center gap-4 text-sm">
           {user ? (
             <>
+              <Link
+                href="/new-listing"
+                className="rounded-lg bg-primary px-3 py-1.5 text-primary-fg font-semibold"
+              >
+                {t('publish')}
+              </Link>
               <Link href="/account">{t('account')}</Link>
               {user.isAdmin && <Link href="/admin">{t('admin')}</Link>}
               <form
