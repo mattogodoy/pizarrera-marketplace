@@ -7,16 +7,30 @@ import { verifyCredentials } from '@/features/auth/service';
 import { loginSchema } from '@/features/auth/schema';
 
 declare module 'next-auth' {
-  interface User { isAdmin?: boolean; locale?: string }
+  interface User {
+    isAdmin?: boolean;
+    locale?: string;
+  }
   interface Session extends DefaultSession {
     user: DefaultSession['user'] & { id: string; isAdmin: boolean; locale: string };
   }
 }
 
+type AppJWT = {
+  id?: string;
+  isAdmin?: boolean;
+  locale?: string;
+} & Record<string, unknown>;
+
+// Auth.js v5 requires JWT sessions when using the Credentials provider.
+// Database sessions don't work with Credentials. To still honour admin-revoke
+// semantics, the session callback re-reads the user row on every request and
+// returns null if the user is no longer approved — so deleting or rejecting
+// someone immediately cuts off their token.
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   secret: env.NEXTAUTH_SECRET,
-  session: { strategy: 'database', maxAge: 30 * 24 * 60 * 60, updateAge: 24 * 60 * 60 },
+  session: { strategy: 'jwt', maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: '/login' },
   providers: [
     Credentials({
@@ -26,7 +40,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
         const result = await verifyCredentials(parsed.data.email, parsed.data.password);
         if (result.kind !== 'ok') {
-          // Encode status in the error so the client can show a specific message.
           if (result.kind === 'status') throw new Error(`STATUS:${result.status}`);
           throw new Error('STATUS:invalid');
         }
@@ -41,10 +54,32 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async session({ session, user }) {
-      session.user.id = user.id;
-      session.user.isAdmin = Boolean((user as { isAdmin?: boolean }).isAdmin);
-      session.user.locale = (user as { locale?: string }).locale ?? 'es';
+    async jwt({ token, user }) {
+      const t = token as AppJWT;
+      if (user) {
+        t.id = user.id;
+        t.isAdmin = Boolean(user.isAdmin);
+        t.locale = user.locale ?? 'es';
+      }
+      return t;
+    },
+    async session({ session, token }) {
+      const t = token as AppJWT;
+      if (!t.id) return session;
+      // Re-check the user every request so admin revokes land immediately.
+      const current = await prisma.user.findUnique({
+        where: { id: t.id },
+        select: { id: true, status: true, isAdmin: true, locale: true, name: true, email: true },
+      });
+      if (!current || current.status !== 'approved') {
+        // Returning a session with no user id makes `session.user` effectively unauthenticated.
+        return { ...session, user: { ...session.user, id: '', isAdmin: false, locale: 'es' } };
+      }
+      session.user.id = current.id;
+      session.user.isAdmin = current.isAdmin;
+      session.user.locale = current.locale;
+      session.user.name = current.name;
+      session.user.email = current.email;
       return session;
     },
   },

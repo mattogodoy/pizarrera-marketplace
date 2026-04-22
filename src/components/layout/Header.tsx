@@ -5,7 +5,8 @@ import { auth } from '@/lib/auth';
 export async function Header() {
   const t = await getTranslations('nav');
   const session = await auth().catch(() => null);
-  const user = session?.user;
+  // Revoked sessions come back with user.id = '' (see lib/auth.ts session callback).
+  const user = session?.user?.id ? session.user : null;
 
   return (
     <header className="border-b border-text-muted/10 bg-surface">

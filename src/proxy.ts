@@ -6,7 +6,8 @@ export async function proxy(req: NextRequest) {
   if (!pathname.startsWith('/admin')) return NextResponse.next();
 
   const session = await auth();
-  if (!session?.user) {
+  // Revoked sessions come back with user.id = '' (see lib/auth.ts).
+  if (!session?.user?.id) {
     const url = req.nextUrl.clone();
     url.pathname = '/login';
     url.searchParams.set('next', pathname);
