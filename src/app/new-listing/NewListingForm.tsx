@@ -3,10 +3,10 @@
 import { useEffect, useReducer, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { PhotoUploader, type Photo } from '@/components/listings/PhotoUploader';
 import {
   PRODUCT_CATEGORIES,
   SERVICE_CATEGORIES,
@@ -25,7 +25,7 @@ type Draft = {
   priceCents: number | null;
   isFree: boolean;
   category: string;
-  images: { path: string; sortOrder: number }[];
+  images: Photo[];
 };
 
 const INITIAL: Draft = {
@@ -40,24 +40,15 @@ const INITIAL: Draft = {
 
 type Action =
   | { type: 'set'; patch: Partial<Draft> }
-  | { type: 'addImage'; path: string }
-  | { type: 'removeImage'; index: number }
+  | { type: 'setImages'; images: Photo[] }
   | { type: 'reset' };
 
 function reducer(state: Draft, a: Action): Draft {
   switch (a.type) {
     case 'set':
       return { ...state, ...a.patch };
-    case 'addImage':
-      return {
-        ...state,
-        images: [...state.images, { path: a.path, sortOrder: state.images.length }],
-      };
-    case 'removeImage':
-      return {
-        ...state,
-        images: state.images.filter((_, i) => i !== a.index).map((img, i) => ({ ...img, sortOrder: i })),
-      };
+    case 'setImages':
+      return { ...state, images: a.images };
     case 'reset':
       return INITIAL;
   }
@@ -74,7 +65,6 @@ export function NewListingForm() {
   const [stepIndex, setStepIndex] = useState(0);
   const [draft, dispatch] = useReducer(reducer, INITIAL);
   const [submitting, setSubmitting] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
 
   useEffect(() => {
@@ -94,29 +84,6 @@ export function NewListingForm() {
   const maxImages = MAX_IMAGES[draft.kind];
   const tCat = draft.kind === 'service' ? tCatSvc : tCatProd;
   const cats = draft.kind === 'service' ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES;
-
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = '';
-    if (!files.length) return;
-    setUploading(true);
-    setBanner(null);
-    try {
-      for (const f of files) {
-        if (draft.images.length >= maxImages) break;
-        const form = new FormData();
-        form.append('file', f);
-        const r = await fetch('/api/uploads', { method: 'POST', body: form });
-        if (!r.ok) throw new Error('upload_failed');
-        const json = (await r.json()) as { path: string };
-        dispatch({ type: 'addImage', path: json.path });
-      }
-    } catch {
-      setBanner(t('errors.uploadFailed'));
-    } finally {
-      setUploading(false);
-    }
-  }
 
   function next() {
     setStepIndex((i) => Math.min(i + 1, STEPS.length - 1));
@@ -283,35 +250,11 @@ export function NewListingForm() {
             <p className="text-sm text-text-muted mb-3">
               {draft.kind === 'product' ? t('photos.hintProduct') : t('photos.hintService')}
             </p>
-            <div className="grid grid-cols-3 gap-3">
-              {draft.images.map((img, i) => (
-                <div key={img.path} className="relative aspect-square rounded-lg overflow-hidden bg-mint-soft">
-                  <Image src={`/${img.path}`} alt="" fill sizes="120px" className="object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => dispatch({ type: 'removeImage', index: i })}
-                    className="absolute top-1 right-1 bg-surface/90 rounded-full px-2 py-0.5 text-xs"
-                  >
-                    {t('photos.remove')}
-                  </button>
-                </div>
-              ))}
-              {draft.images.length < maxImages && (
-                <label className="aspect-square rounded-lg border-2 border-dashed border-text-muted/40 flex items-center justify-center cursor-pointer">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={handleFileChange}
-                    disabled={uploading}
-                  />
-                  <span className="text-sm text-text-muted text-center px-2">
-                    {uploading ? t('photos.uploading') : t('photos.add')}
-                  </span>
-                </label>
-              )}
-            </div>
+            <PhotoUploader
+              photos={draft.images}
+              maxImages={maxImages}
+              onChange={(images) => dispatch({ type: 'setImages', images })}
+            />
           </div>
         )}
 

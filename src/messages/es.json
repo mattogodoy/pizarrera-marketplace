@@ -156,8 +156,13 @@
         "hintProduct": "Hasta 5 fotos. La primera es la principal.",
         "hintService": "Hasta 3 fotos. La primera es la principal.",
         "add": "Agregar fotos",
+        "dropOrPick": "Arrastrá fotos aquí o hacé click",
         "uploading": "Subiendo…",
-        "remove": "Quitar"
+        "remove": "Quitar",
+        "moveLeft": "Mover a la izquierda",
+        "moveRight": "Mover a la derecha",
+        "cover": "Principal",
+        "reorderHint": "Arrastrá las fotos para cambiar el orden. La primera es la principal."
       },
       "review": {
         "title": "¿Todo correcto?",

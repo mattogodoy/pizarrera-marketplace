@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { PhotoUploader, type Photo } from '@/components/listings/PhotoUploader';
 import {
   PRODUCT_CATEGORIES,
   SERVICE_CATEGORIES,
@@ -40,36 +40,13 @@ export function EditListingForm({ listing }: Props) {
   const [priceCents, setPriceCents] = useState<number | null>(listing.priceCents);
   const [isFree, setIsFree] = useState(listing.isFree);
   const [category, setCategory] = useState(listing.category);
-  const [images, setImages] = useState(listing.images);
-  const [uploading, setUploading] = useState(false);
+  const [images, setImages] = useState<Photo[]>(listing.images);
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
 
   const maxImages = MAX_IMAGES[listing.kind];
   const cats = listing.kind === 'service' ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES;
   const tCat = listing.kind === 'service' ? tCatSvc : tCatProd;
-
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = '';
-    if (!files.length) return;
-    setUploading(true);
-    try {
-      for (const f of files) {
-        if (images.length >= maxImages) break;
-        const form = new FormData();
-        form.append('file', f);
-        const r = await fetch('/api/uploads', { method: 'POST', body: form });
-        if (!r.ok) throw new Error('upload_failed');
-        const json = (await r.json()) as { path: string };
-        setImages((prev) => [...prev, { path: json.path, sortOrder: prev.length }]);
-      }
-    } catch {
-      setBanner(t('errors.uploadFailed'));
-    } finally {
-      setUploading(false);
-    }
-  }
 
   async function save() {
     setSaving(true);
@@ -153,30 +130,7 @@ export function EditListingForm({ listing }: Props) {
       </Field>
 
       <Field id="photos" label={t('photos.label')} hint={listing.kind === 'product' ? t('photos.hintProduct') : t('photos.hintService')}>
-        <div className="grid grid-cols-3 gap-3">
-          {images.map((img, i) => (
-            <div key={img.path} className="relative aspect-square rounded-lg overflow-hidden bg-mint-soft">
-              <Image src={`/${img.path}`} alt="" fill sizes="120px" className="object-cover" />
-              <button
-                type="button"
-                onClick={() =>
-                  setImages((prev) => prev.filter((_, idx) => idx !== i).map((img, idx) => ({ ...img, sortOrder: idx })))
-                }
-                className="absolute top-1 right-1 bg-surface/90 rounded-full px-2 py-0.5 text-xs"
-              >
-                {t('photos.remove')}
-              </button>
-            </div>
-          ))}
-          {images.length < maxImages && (
-            <label className="aspect-square rounded-lg border-2 border-dashed border-text-muted/40 flex items-center justify-center cursor-pointer">
-              <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileChange} disabled={uploading} />
-              <span className="text-sm text-text-muted text-center px-2">
-                {uploading ? t('photos.uploading') : t('photos.add')}
-              </span>
-            </label>
-          )}
-        </div>
+        <PhotoUploader photos={images} maxImages={maxImages} onChange={setImages} />
       </Field>
 
       <div className="flex justify-end gap-3">
