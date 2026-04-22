@@ -36,7 +36,9 @@ services:
     environment:
       DATABASE_URL: postgresql://pizarrera:pizarrera@db:5432/pizarrera
     ports:
-      - "3000:3000"
+      # Host port 3001 — change if you need a different external port.
+      # Container still listens on 3000 internally.
+      - "3001:3000"
     volumes:
       - uploads:/app/storage/uploads
     depends_on:

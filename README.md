@@ -38,12 +38,18 @@ docker compose up -d
 
 The `migrator` service runs `prisma migrate deploy` once on startup; after it exits successfully the `web` service starts. Images are persisted to the `uploads` named volume.
 
-Bootstrap the first admin on a fresh DB:
+Web is published on **host port 3001** (`http://localhost:3001`) to avoid colliding with other projects on this host. Change the `ports:` block in `docker-compose.yml` if you need a different external port. The container itself still listens on 3000 internally.
+
+Bootstrap the first admin on a fresh DB. Easiest path is from your dev checkout pointed at the production DB:
 
 ```bash
-docker compose exec web \
-  sh -c 'BOOTSTRAP_ADMIN_EMAIL=you@domain.tld BOOTSTRAP_ADMIN_PASSWORD=yourpass npm run prisma:seed'
+DATABASE_URL=postgresql://pizarrera:pizarrera@your-vps-host:5433/pizarrera \
+BOOTSTRAP_ADMIN_EMAIL=you@domain.tld \
+BOOTSTRAP_ADMIN_PASSWORD=yourpass \
+  npm run prisma:seed
 ```
+
+(Seeding directly inside the prod container needs `tsx` in the runtime image — not shipped today. Tracked for a later plan.)
 
 ## Documentation
 
