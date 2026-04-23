@@ -43,6 +43,7 @@ enum AdminActionType {
   promoted_admin
   demoted_admin
   deleted_user
+  set_user_password
   edited_listing
   deleted_listing
   created_external_service

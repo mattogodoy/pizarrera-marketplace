@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { withAudit } from '@/lib/audit';
 import { sendEmail } from '@/lib/email';
 import { accountApprovedEmail, accountRejectedEmail } from '@/lib/email-templates';
@@ -79,6 +80,32 @@ export async function deleteUser({ adminId, userId }: Args): Promise<User> {
         data: { consumedAt: new Date() },
       });
       return { result, snapshot: { email: before.email, name: before.name, phone: before.phone } };
+    },
+  );
+}
+
+export async function setUserPassword({
+  adminId,
+  userId,
+  newPassword,
+}: Args & { newPassword: string }): Promise<User> {
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  return withAudit(
+    { adminId, action: 'set_user_password', targetType: 'user', targetId: userId },
+    async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      const result = await tx.user.update({
+        where: { id: userId },
+        data: { passwordHash },
+      });
+      // Burn any outstanding reset tokens so they can't be used after the
+      // admin set a new password.
+      await tx.passwordResetToken.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: new Date() },
+      });
+      // Snapshot records WHO got their password reset, never the password.
+      return { result, snapshot: { email: before.email, name: before.name } };
     },
   );
 }

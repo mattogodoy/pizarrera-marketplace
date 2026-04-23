@@ -5,6 +5,7 @@ import { getUserDetail } from '@/features/admin/users/queries';
 import {
   approveUserAction, rejectUserAction, promoteAction, demoteAction, deleteUserAction,
 } from '@/features/admin/users/actions';
+import { SetPasswordForm } from './SetPasswordForm';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,6 +52,12 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           </form>
         )}
       </div>
+
+      {user.status !== 'deleted' && (
+        <section className="mt-8 rounded-2xl bg-surface p-6 shadow-sm">
+          <SetPasswordForm userId={user.id} />
+        </section>
+      )}
     </main>
   );
 }

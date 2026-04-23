@@ -114,6 +114,19 @@
         "promote": "Hacer administrador",
         "demote": "Quitar administrador",
         "delete": "Eliminar"
+      },
+      "setPassword": {
+        "title": "Asignar contraseña",
+        "hint": "Úsalo solo si el usuario no puede recuperarla por correo. Se cancelarán los enlaces de restablecimiento pendientes.",
+        "newPassword": "Nueva contraseña",
+        "newPasswordHint": "Mínimo 8 caracteres. Comunícasela al usuario por un canal seguro.",
+        "submit": "Asignar contraseña",
+        "saved": "Contraseña asignada. Avisa al usuario.",
+        "errors": {
+          "invalid": "La contraseña debe tener al menos 8 caracteres.",
+          "forbidden": "No tienes permiso para hacer esto.",
+          "error": "No pudimos asignar la contraseña. Inténtalo otra vez."
+        }
       }
     },
     "suggestions": {
@@ -193,6 +206,7 @@
         "promoted_admin": "Dio privilegios de admin",
         "demoted_admin": "Quitó privilegios de admin",
         "deleted_user": "Eliminó un usuario",
+        "set_user_password": "Asignó una contraseña",
         "edited_listing": "Editó una publicación",
         "deleted_listing": "Eliminó una publicación",
         "created_external_service": "Creó un servicio externo",

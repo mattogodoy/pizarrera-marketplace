@@ -38,3 +38,28 @@ export async function deleteUserAction(userId: string) {
   await svc.deleteUser({ adminId: adminId(session), userId });
   redirect('/admin/users');
 }
+
+export type SetPasswordResult =
+  | { ok: true }
+  | { ok: false; code: 'invalid' | 'forbidden' | 'error' };
+
+export async function setUserPasswordAction(
+  userId: string,
+  newPassword: string,
+): Promise<SetPasswordResult> {
+  const session = await auth();
+  const id = ((): string | null => {
+    try { return adminId(session); } catch { return null; }
+  })();
+  if (!id) return { ok: false, code: 'forbidden' };
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 200) {
+    return { ok: false, code: 'invalid' };
+  }
+  try {
+    await svc.setUserPassword({ adminId: id, userId, newPassword });
+    revalidatePath(`/admin/users/${userId}`);
+    return { ok: true };
+  } catch {
+    return { ok: false, code: 'error' };
+  }
+}
