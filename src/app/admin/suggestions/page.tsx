@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { listSuggestions } from '@/features/admin/suggestions/queries';
 import { EmptyState } from '@/components/listings/EmptyState';
+import { Badge } from '@/components/ui/Badge';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,9 +29,9 @@ export default async function AdminSuggestionsPage() {
                     {tCat(s.category)} · {s.suggestedBy.name}
                   </p>
                 </div>
-                <span className={`rounded-full px-2 py-0.5 text-xs ${s.status === 'pending' ? 'bg-yellow-100 text-yellow-900' : 'bg-mint-soft text-primary'}`}>
+                <Badge tone={s.status === 'pending' ? 'pending' : s.status === 'rejected' ? 'danger' : 'ok'}>
                   {t(`status.${s.status}`)}
-                </span>
+                </Badge>
               </div>
             </li>
           ))}

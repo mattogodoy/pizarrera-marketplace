@@ -3,7 +3,9 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { IMAGE_MAX_UPLOAD_BYTES, IMAGE_MAX_UPLOAD_MB } from '@/features/listings/constants';
+import { Banner } from '@/components/ui/Banner';
+import { IMAGE_MAX_UPLOAD_BYTES } from '@/features/listings/constants';
+import { mapUploadError, type UploadErrorCode } from '@/lib/upload-errors';
 
 export type Photo = { path: string; sortOrder: number };
 
@@ -13,15 +15,6 @@ type Props = {
   onChange: (photos: Photo[]) => void;
 };
 
-type UploadErrorCode =
-  | 'file_too_large'
-  | 'bad_mime'
-  | 'invalid_image'
-  | 'rate_limited'
-  | 'unauthorized'
-  | 'file_missing'
-  | 'unknown';
-
 export function PhotoUploader({ photos, maxImages, onChange }: Props) {
   const t = useTranslations('listings.new.photos');
   const [uploading, setUploading] = useState(false);
@@ -29,25 +22,6 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
   const [dragOverOuter, setDragOverOuter] = useState(false);
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-
-  function messageFor(code: UploadErrorCode): string {
-    switch (code) {
-      case 'file_too_large':
-        return t('errorTooLarge', { maxMb: IMAGE_MAX_UPLOAD_MB });
-      case 'bad_mime':
-        return t('errorBadFormat');
-      case 'invalid_image':
-        return t('errorInvalidImage');
-      case 'rate_limited':
-        return t('errorRateLimited');
-      case 'unauthorized':
-        return t('errorUnauthorized');
-      case 'file_missing':
-      case 'unknown':
-      default:
-        return t('errorGeneric');
-    }
-  }
 
   async function processFiles(files: File[]) {
     if (!files.length) return;
@@ -61,7 +35,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
         // Client-side size check: fail fast instead of uploading megabytes
         // just to get a 413 back.
         if (f.size > IMAGE_MAX_UPLOAD_BYTES) {
-          setError(messageFor('file_too_large'));
+          setError(mapUploadError('file_too_large', t));
           continue;
         }
         const form = new FormData();
@@ -75,7 +49,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
           } catch {
             // non-JSON body — keep 'unknown'
           }
-          setError(messageFor(code));
+          setError(mapUploadError(code, t));
           continue;
         }
         const json = (await r.json()) as { path: string };
@@ -126,7 +100,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
 
   return (
     <div>
-      {error && <p className="mb-2 rounded-lg bg-red-50 p-2 text-sm text-red-800">{error}</p>}
+      {error && <Banner className="mb-2 p-2">{error}</Banner>}
 
       {photos.length > 1 && (
         <p className="mb-2 text-xs text-text-muted">{t('reorderHint')}</p>
@@ -184,31 +158,32 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
                 </span>
               )}
 
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/55 to-transparent p-1">
-                <div className="flex gap-1">
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); moveTo(i, i - 1); }}
-                    disabled={i === 0}
-                    className="rounded bg-surface/90 px-1.5 py-0.5 text-sm leading-none disabled:opacity-30"
-                    aria-label={t('moveLeft')}
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); moveTo(i, i + 1); }}
-                    disabled={i === photos.length - 1}
-                    className="rounded bg-surface/90 px-1.5 py-0.5 text-sm leading-none disabled:opacity-30"
-                    aria-label={t('moveRight')}
-                  >
-                    ›
-                  </button>
-                </div>
+              {/* Bottom action strip — each button is 44px tall so even on
+                  narrow phone tiles (~100px wide) they clear the WCAG AAA
+                  target. Arrows split 50/50 with the remove button. */}
+              <div className="absolute inset-x-0 bottom-0 grid grid-cols-[1fr_1fr_auto] gap-1 bg-gradient-to-t from-black/60 to-transparent p-1">
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); moveTo(i, i - 1); }}
+                  disabled={i === 0}
+                  className="inline-flex h-11 items-center justify-center rounded bg-surface/90 text-base leading-none disabled:opacity-30"
+                  aria-label={t('moveLeft')}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); moveTo(i, i + 1); }}
+                  disabled={i === photos.length - 1}
+                  className="inline-flex h-11 items-center justify-center rounded bg-surface/90 text-base leading-none disabled:opacity-30"
+                  aria-label={t('moveRight')}
+                >
+                  ›
+                </button>
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); removeAt(i); }}
-                  className="rounded bg-surface/90 px-1.5 py-0.5 text-[11px] leading-none"
+                  className="inline-flex h-11 items-center justify-center rounded bg-danger px-3 text-xs font-medium text-danger-fg leading-none"
                 >
                   {t('remove')}
                 </button>
@@ -218,7 +193,7 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
         })}
 
         {canAddMore && (
-          <label className="flex aspect-square cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-text-muted/40 px-2 text-center text-sm text-text-muted hover:border-primary hover:text-primary">
+          <label className="group flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg bg-mint-soft px-2 text-center text-sm text-primary transition hover:bg-mint">
             <input
               type="file"
               accept="image/*"
@@ -227,6 +202,13 @@ export function PhotoUploader({ photos, maxImages, onChange }: Props) {
               onChange={handleFileInput}
               disabled={uploading}
             />
+            {/* SVG + (not a glyph) so it renders geometrically centred —
+                the "+" character's font metrics make it sit above centre. */}
+            <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-surface text-primary transition group-hover:scale-105">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M7 1v12M1 7h12" />
+              </svg>
+            </span>
             <span>{uploading ? t('uploading') : t('dropOrPick')}</span>
           </label>
         )}

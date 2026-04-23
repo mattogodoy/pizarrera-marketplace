@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -20,7 +21,7 @@ export function ReportForm({ listingId }: { listingId: string }) {
   if (done) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-lg bg-mint-soft p-4 text-primary">{t('success')}</p>
+        <Banner tone="success">{t('success')}</Banner>
         <Button onClick={() => router.push(`/listing/${listingId}`)}>Volver</Button>
       </div>
     );
@@ -49,7 +50,7 @@ export function ReportForm({ listingId }: { listingId: string }) {
         });
       }}
     >
-      {banner && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{banner}</p>}
+      {banner && <Banner>{banner}</Banner>}
       <p className="text-sm text-text-muted">{t('intro')}</p>
       <Field id="reason" label={t('reason')} hint={t('reasonHint')}>
         <Input id="reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={80} required />

@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 
 type Img = { path: string; sortOrder: number };
 type Props = {
@@ -14,11 +16,14 @@ type Props = {
     category: string;
     createdAt: Date;
     images: Img[];
-    owner: { id: string; name: string } | null;
+    owner: { id: string; name: string; avatarPath: string | null } | null;
   };
+  // Hint that this card renders above the fold — passes `priority` down to
+  // `next/image` so the browser prefetches it as the LCP candidate.
+  priority?: boolean;
 };
 
-export async function ListingCard({ listing }: Props) {
+export async function ListingCard({ listing, priority = false }: Props) {
   const t = await getTranslations('listings.card');
   const cat = await getTranslations(`categories.${listing.kind}`);
   const cover = listing.images[0];
@@ -42,16 +47,17 @@ export async function ListingCard({ listing }: Props) {
             fill
             sizes="(min-width: 768px) 33vw, 100vw"
             className="object-cover"
+            priority={priority}
           />
         )}
         {listing.state === 'sold' && (
-          <span className="absolute top-2 right-2 rounded-full bg-text text-surface text-xs font-semibold px-2 py-1">
+          <Badge tone="sold" className="absolute top-2 right-2 font-semibold">
             {t('sold')}
-          </span>
+          </Badge>
         )}
       </div>
       <div className="p-4">
-        <h3 className="font-semibold text-base leading-tight">{listing.title}</h3>
+        <h2 className="font-semibold text-base leading-tight">{listing.title}</h2>
         <div className="mt-2 flex items-center justify-between">
           <span className="text-primary font-bold text-lg">{price}</span>
           <span className="text-xs rounded-full bg-mint-soft text-primary px-2 py-0.5">
@@ -59,7 +65,10 @@ export async function ListingCard({ listing }: Props) {
           </span>
         </div>
         {listing.owner && (
-          <p className="mt-1 text-xs text-text-muted">{listing.owner.name}</p>
+          <div className="mt-2 flex items-center gap-2 text-xs text-text-muted">
+            <Avatar path={listing.owner.avatarPath} name={listing.owner.name} size="sm" />
+            <span className="truncate">{listing.owner.name}</span>
+          </div>
         )}
       </div>
     </Link>

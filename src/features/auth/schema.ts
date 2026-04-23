@@ -1,12 +1,6 @@
 import { z } from 'zod';
 
-// Zod v4 uses a strict RFC-5322 email regex that rejects short TLDs like .c used in tests.
-// Use a permissive regex that requires the user@domain.tld shape without TLD length constraints.
-const emailField = z
-  .string()
-  .trim()
-  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Correo inválido')
-  .toLowerCase();
+const emailField = z.string().trim().email('Correo inválido').toLowerCase();
 
 export const signupSchema = z.object({
   name: z.string().trim().min(1, 'Requerido').max(120),

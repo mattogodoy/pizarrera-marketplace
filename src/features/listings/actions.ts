@@ -2,9 +2,10 @@
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
-import { auth } from '@/lib/auth';
 import { limiters } from '@/lib/rate-limit';
+import { ownsUploadPath } from '@/lib/uploads';
+import { getClientIp } from '@/lib/ip';
+import { requireSessionUserId } from '@/features/shared';
 import {
   createListing,
   updateListing,
@@ -12,15 +13,8 @@ import {
   deleteListing,
 } from './service';
 import { createListingSchema, type CreateListingInput } from './schema';
+import { revalidateListingPages } from './revalidate';
 import type { ListingState } from '@prisma/client';
-
-// The auth.ts session callback zeroes `session.user.id` for users whose
-// row is missing or not approved — so a truthy id means "currently approved".
-async function requireSessionUserId(): Promise<string> {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error('unauthorized');
-  return session.user.id;
-}
 
 export async function createListingAction(
   input: CreateListingInput,
@@ -29,18 +23,19 @@ export async function createListingAction(
   if (!userId) return { ok: false, code: 'error' };
 
   const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
+  const ip = getClientIp(h);
   const gate = limiters.createListing.check(`${userId}:${ip}`);
   if (!gate.allowed) return { ok: false, code: 'rate_limited' };
 
   const parsed = createListingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: 'invalid' };
+  if (!parsed.data.images.every((i) => ownsUploadPath(i.path, userId))) {
+    return { ok: false, code: 'invalid' };
+  }
 
   try {
     const listing = await createListing({ ownerId: userId, input: parsed.data });
-    revalidatePath('/');
-    revalidatePath('/products');
-    revalidatePath('/services');
+    revalidateListingPages();
     return { ok: true, id: listing.id };
   } catch {
     return { ok: false, code: 'error' };
@@ -56,11 +51,12 @@ export async function updateListingAction(
 
   const parsed = createListingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: 'invalid' };
+  if (!parsed.data.images.every((i) => ownsUploadPath(i.path, userId))) {
+    return { ok: false, code: 'invalid' };
+  }
   try {
     await updateListing({ ownerId: userId, listingId, input: parsed.data });
-    revalidatePath('/');
-    revalidatePath(`/listing/${listingId}`);
-    revalidatePath('/account');
+    revalidateListingPages(listingId);
     return { ok: true };
   } catch (e) {
     if (e instanceof Error && e.message === 'forbidden') return { ok: false, code: 'forbidden' };
@@ -68,12 +64,15 @@ export async function updateListingAction(
   }
 }
 
+// These two actions are invoked only via fire-and-forget <form action=...>.
+// They intentionally throw on auth/service errors (rather than returning a
+// structured { ok: false }): the caller ignores return values, so a silent
+// failure would be invisible to the user — throwing bubbles to Next's error
+// boundary where they at least see something went wrong.
 export async function setListingStateAction(listingId: string, state: ListingState) {
   const userId = await requireSessionUserId();
   await setListingState({ ownerId: userId, listingId, state });
-  revalidatePath(`/listing/${listingId}`);
-  revalidatePath('/account');
-  revalidatePath('/');
+  revalidateListingPages(listingId);
 }
 
 export async function deleteListingAction(listingId: string) {

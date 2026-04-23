@@ -69,6 +69,10 @@ test.describe('listing flow', () => {
     await expect(page.getByRole('heading', { name: /Bicicleta de prueba/i })).toBeVisible();
 
     await page.goto('/');
-    await expect(page.getByText('Bicicleta de prueba')).toBeVisible();
+    // The listing card renders the title inside a <h2>; scope the lookup so
+    // strict mode doesn't trip when earlier E2E runs leave siblings behind.
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Bicicleta de prueba' }).first(),
+    ).toBeVisible();
   });
 });

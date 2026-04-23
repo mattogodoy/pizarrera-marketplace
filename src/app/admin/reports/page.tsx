@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { listReports } from '@/features/admin/reports/queries';
 import { EmptyState } from '@/components/listings/EmptyState';
+import { Badge } from '@/components/ui/Badge';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,9 +36,9 @@ export default async function AdminReportsPage() {
                 <td>{r.reason}</td>
                 <td className="text-text-muted">{r.reporter?.name ?? '—'}</td>
                 <td>
-                  <span className={`rounded-full px-2 py-0.5 text-xs ${r.resolvedAt ? 'bg-mint-soft text-primary' : 'bg-yellow-100 text-yellow-900'}`}>
+                  <Badge tone={r.resolvedAt ? 'ok' : 'pending'}>
                     {t(`status.${r.resolvedAt ? 'resolved' : 'open'}`)}
-                  </span>
+                  </Badge>
                 </td>
               </tr>
             ))}

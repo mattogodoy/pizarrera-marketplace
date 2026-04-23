@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 import { auth } from '@/lib/auth';
 import { limiters } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/ip';
 import { reportSchema, type ReportInput } from './schema';
 import { createReport } from './service';
 import { hasUnresolvedReport } from './queries';
@@ -17,7 +18,7 @@ export async function createReportAction(
   if (!session?.user?.id) return { ok: false, code: 'forbidden' };
 
   const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
+  const ip = getClientIp(h);
   const gate = limiters.suggestion.check(`report:${session.user.id}:${ip}`);
   if (!gate.allowed) return { ok: false, code: 'rate_limited' };
 

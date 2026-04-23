@@ -3,6 +3,7 @@ import path from 'node:path';
 import { auth } from '@/lib/auth';
 import { limiters } from '@/lib/rate-limit';
 import { storeUpload, isAcceptableImageMime } from '@/lib/uploads';
+import { getClientIp } from '@/lib/ip';
 import { IMAGE_MAX_UPLOAD_BYTES } from '@/features/listings/constants';
 
 const storageRoot = path.resolve(process.cwd(), 'storage');
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
+  const ip = getClientIp(req.headers);
   const gate = limiters.upload.check(`${session.user.id}:${ip}`);
   if (!gate.allowed) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
 
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
 
   const buffer = Buffer.from(await file.arrayBuffer());
   try {
-    const stored = await storeUpload({ buffer, filename: file.name, storageRoot });
+    const stored = await storeUpload({ buffer, filename: file.name, storageRoot, userId: session.user.id });
     return NextResponse.json(stored);
   } catch {
     return NextResponse.json({ error: 'invalid_image' }, { status: 400 });

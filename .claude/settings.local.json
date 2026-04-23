@@ -2,7 +2,24 @@
   "permissions": {
     "allow": [
       "Bash(SKIP_DB=1 npm test -- tests/unit/external-service-schema.test.ts)",
-      "Bash(SKIP_DB=1 npm test -- tests/unit/listings-schema.test.ts)"
+      "Bash(SKIP_DB=1 npm test -- tests/unit/listings-schema.test.ts)",
+      "Bash(cp /Users/mattog/Downloads/pizarrera_favicon.png /Users/mattog/dev/matto/pizarrera-marketplace/src/app/icon.png)",
+      "Bash(rm /Users/mattog/dev/matto/pizarrera-marketplace/src/app/favicon.ico)",
+      "Bash(nc -zv localhost 5433)",
+      "Bash(psql \"postgresql://pizarrera:pizarrera@localhost:5433/pizarrera\" -c \"SELECT 1;\")",
+      "Bash(nc -z localhost 5433)",
+      "Bash(BOOTSTRAP_ADMIN_EMAIL=admin@local.dev BOOTSTRAP_ADMIN_PASSWORD=changeme12 npm run prisma:seed)",
+      "Bash(PGPASSWORD=pizarrera psql -h localhost -p 5433 -U pizarrera -d pizarrera -c \"SELECT email, status, is_admin, is_main_admin FROM users WHERE email = 'admin@local.dev';\")",
+      "Bash(PGPASSWORD=pizarrera psql -h localhost -p 5433 -U pizarrera -d pizarrera -c \"SELECT email, status, is_admin FROM users;\")",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace status)",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace remote -v)",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace branch -a)",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace status --short)",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace log --oneline -5)",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace diff --stat)",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace log --oneline .claude/settings.local.json)",
+      "Bash(git -C /Users/mattog/dev/matto/pizarrera-marketplace diff .claude/settings.local.json)",
+      "Bash(git reset *)"
     ]
   }
 }

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { auth } from '@/lib/auth';
 import { getUserDetail } from '@/features/admin/users/queries';
@@ -25,13 +26,11 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       <p className="text-text-muted">{user.email} · {user.phone}</p>
       {user.address && <p className="text-text-muted">{user.address}</p>}
       <p className="mt-2 text-sm">
-        Estado: <span className="font-medium">{t(`status.${user.status}`)}</span>
+        {t('statusLabel')}: <span className="font-medium">{t(`status.${user.status}`)}</span>
         {user.isMainAdmin ? (
-          <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-fg">
-            {t('mainBadge')}
-          </span>
+          <Badge tone="admin" className="ml-2 bg-primary text-primary-fg">{t('mainBadge')}</Badge>
         ) : user.isAdmin ? (
-          <span className="ml-2 rounded-full bg-mint-soft px-2 py-0.5 text-xs text-primary">admin</span>
+          <Badge tone="admin" className="ml-2">admin</Badge>
         ) : null}
       </p>
 

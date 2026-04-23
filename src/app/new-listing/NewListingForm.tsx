@@ -3,6 +3,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
@@ -157,9 +158,7 @@ export function NewListingForm() {
         />
       </div>
 
-      {banner && (
-        <p className="mt-4 rounded-lg bg-red-50 text-red-800 text-sm p-3">{banner}</p>
-      )}
+      {banner && <Banner className="mt-4">{banner}</Banner>}
 
       <div className="mt-6 min-h-[200px]">
         {step === 'kind' && (

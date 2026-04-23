@@ -18,6 +18,8 @@ export function PhotoCarousel({ images, title }: { images: { path: string }[]; t
           fill
           sizes="(min-width: 768px) 66vw, 100vw"
           className="object-cover"
+          // First carousel image is the LCP element on /listing/[id].
+          priority={idx === 0}
         />
         {images.length > 1 && (
           <>
@@ -47,6 +49,8 @@ export function PhotoCarousel({ images, title }: { images: { path: string }[]; t
               key={img.path}
               type="button"
               onClick={() => setIdx(i)}
+              aria-label={t('goToPhoto', { n: i + 1 })}
+              aria-current={i === idx ? 'true' : undefined}
               className={`relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border-2 ${i === idx ? 'border-primary' : 'border-transparent'}`}
             >
               <Image src={`/${img.path}`} alt="" fill sizes="64px" className="object-cover" />

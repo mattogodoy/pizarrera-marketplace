@@ -1,7 +1,9 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { auth, signOut } from '@/lib/auth';
+import { signOut } from '@/lib/auth';
+import { ownsUploadPath } from '@/lib/uploads';
+import { requireSessionUserId } from '@/features/shared';
 import {
   updateProfile,
   changePassword,
@@ -15,12 +17,6 @@ import {
   type ChangePasswordInput,
 } from './schema';
 
-async function requireSessionUserId(): Promise<string> {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error('unauthorized');
-  return session.user.id;
-}
-
 export type ProfileResult = { ok: true } | { ok: false; code: 'invalid' | 'error' };
 
 export async function updateProfileAction(input: ProfileInput): Promise<ProfileResult> {
@@ -28,6 +24,11 @@ export async function updateProfileAction(input: ProfileInput): Promise<ProfileR
   if (!userId) return { ok: false, code: 'error' };
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: 'invalid' };
+  // A non-null avatarPath must belong to this user. Null ('clear the
+  // avatar') and undefined ('leave unchanged') are both fine.
+  if (parsed.data.avatarPath && !ownsUploadPath(parsed.data.avatarPath, userId)) {
+    return { ok: false, code: 'invalid' };
+  }
   try {
     await updateProfile({ userId, input: parsed.data });
     revalidatePath('/account/profile');

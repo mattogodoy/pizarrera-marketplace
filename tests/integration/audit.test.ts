@@ -4,6 +4,14 @@ import { withAudit } from '@/lib/audit';
 
 describe('withAudit', () => {
   beforeEach(async () => {
+    // Clear every table with a FK to users so user.deleteMany() doesn't trip
+    // on residue from neighbouring integration files (they share the same
+    // testcontainers Postgres).
+    await prisma.report.deleteMany();
+    await prisma.providerSuggestion.deleteMany();
+    await prisma.passwordResetToken.deleteMany();
+    await prisma.listingImage.deleteMany();
+    await prisma.listing.deleteMany();
     await prisma.adminAction.deleteMany();
     await prisma.user.deleteMany();
   });

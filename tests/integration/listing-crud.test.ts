@@ -101,4 +101,14 @@ describe('listing service', () => {
     expect(await prisma.listing.count()).toBe(0);
     expect(await prisma.listingImage.count()).toBe(0);
   });
+
+  it('refuses to delete a listing that is not yours', async () => {
+    const a = await makeUser();
+    const b = await makeUser();
+    const created = await createListing({ ownerId: a.id, input: baseProduct });
+    await expect(
+      deleteListing({ ownerId: b.id, listingId: created.id }),
+    ).rejects.toThrow();
+    expect(await prisma.listing.count()).toBe(1);
+  });
 });

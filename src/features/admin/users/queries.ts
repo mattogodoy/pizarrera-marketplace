@@ -2,8 +2,14 @@ import { prisma } from '@/lib/db';
 import type { UserStatus } from '@prisma/client';
 
 export function listUsers(opts: { status?: UserStatus } = {}) {
+  // Default view hides deleted accounts — they're soft-deleted placeholders,
+  // not actionable. The caller can still ask for them explicitly via
+  // status='deleted'.
+  const where = opts.status
+    ? { status: opts.status }
+    : { status: { not: 'deleted' as const } };
   return prisma.user.findMany({
-    where: opts.status ? { status: opts.status } : undefined,
+    where,
     orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
     select: {
       id: true,

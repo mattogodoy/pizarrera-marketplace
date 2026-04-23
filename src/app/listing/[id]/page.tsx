@@ -12,6 +12,9 @@ import {
   adminDeleteListingAction,
 } from '@/features/admin/listings/actions';
 import { PhotoCarousel } from '@/components/listings/PhotoCarousel';
+import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
+import { parseExternalContact } from '@/features/admin/external-services/contact-read-schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,9 +57,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
         <h1 className="text-2xl font-bold">{listing.title}</h1>
         <div className="mt-2 flex items-center gap-3">
           <span className="text-primary font-bold text-2xl">{price}</span>
-          {listing.state === 'sold' && (
-            <span className="rounded-full bg-text text-surface text-xs font-semibold px-2 py-1">{tCard('sold')}</span>
-          )}
+          {listing.state === 'sold' && <Badge tone="sold" className="font-semibold">{tCard('sold')}</Badge>}
         </div>
         <p className="mt-4 whitespace-pre-wrap text-text">{listing.description}</p>
         {isLoggedIn && !alreadyReported && (
@@ -75,7 +76,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
               {tAdmin('title')}
             </h2>
             {listing.state === 'hidden' && (
-              <p className="mb-3 rounded-lg bg-yellow-50 p-2 text-xs text-yellow-900">
+              <p className="mb-3 rounded-lg bg-warn-soft p-2 text-xs text-warn-ink">
                 {tAdmin('hiddenNotice')}
               </p>
             )}
@@ -118,7 +119,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           </p>
         ) : listing.source === 'external' ? (
           (() => {
-            const c = (listing.externalContactJson ?? {}) as Record<string, string | null | undefined>;
+            const c = parseExternalContact(listing.externalContactJson);
             return (
               <>
                 <p className="font-semibold">{c.name}</p>
@@ -147,7 +148,10 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           })()
         ) : listing.owner ? (
           <>
-            <p className="font-semibold">{listing.owner.name}</p>
+            <div className="flex items-center gap-3">
+              <Avatar path={listing.owner.avatarPath} name={listing.owner.name} size="md" />
+              <p className="font-semibold">{listing.owner.name}</p>
+            </div>
             {listing.owner.phone && (
               <p className="mt-1 text-sm">
                 <span className="text-text-muted">{t('phone')}: </span>

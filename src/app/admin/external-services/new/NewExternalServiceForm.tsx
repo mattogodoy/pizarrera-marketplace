@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
@@ -74,7 +75,7 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
 
   return (
     <div className="flex flex-col gap-5">
-      {banner && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{banner}</p>}
+      {banner && <Banner>{banner}</Banner>}
 
       <Field id="title" label={t('title')} hint={t('titleHint')} error={fieldErrors['title']}>
         <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />
@@ -109,9 +110,7 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
       <section className="rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="text-lg font-semibold mb-3">{t('contact')}</h2>
         <p className="mb-3 text-sm text-text-muted">{t('contactHint')}</p>
-        {fieldErrors['contact'] && (
-          <p className="mb-3 rounded-lg bg-red-50 p-2 text-sm text-red-800">{fieldErrors['contact']}</p>
-        )}
+        {fieldErrors['contact'] && <Banner className="mb-3">{fieldErrors['contact']}</Banner>}
         <div className="flex flex-col gap-3">
           <Field id="name" label={t('contactName')} error={fieldErrors['contact.name']}>
             <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />

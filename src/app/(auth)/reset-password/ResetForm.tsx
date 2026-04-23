@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Field } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Button } from '@/components/ui/Button';
@@ -16,13 +17,13 @@ export function ResetForm({ token }: { token: string | null }) {
   const [, startTransition] = useTransition();
 
   if (!token) {
-    return <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{t('errors.tokenMissing')}</p>;
+    return <Banner>{t('errors.tokenMissing')}</Banner>;
   }
 
   if (done) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-lg bg-mint-soft p-4 text-primary">{t('success')}</p>
+        <Banner tone="success">{t('success')}</Banner>
         <Button onClick={() => router.push('/login')}>{t('goToLogin')}</Button>
       </div>
     );
@@ -47,7 +48,7 @@ export function ResetForm({ token }: { token: string | null }) {
         });
       }}
     >
-      {banner && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{banner}</p>}
+      {banner && <Banner>{banner}</Banner>}
       <Field id="password" label={t('password')} hint={t('passwordHint')}>
         <PasswordInput id="password" name="password" minLength={8} required autoComplete="new-password" />
       </Field>

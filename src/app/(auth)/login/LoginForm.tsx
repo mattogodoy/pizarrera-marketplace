@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/PasswordInput';
@@ -53,7 +54,7 @@ export function LoginForm() {
         });
       }}
     >
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {error && <Banner>{error}</Banner>}
       <Field id="email" label={t('email')}>
         <Input id="email" name="email" type="email" autoComplete="email" required />
       </Field>

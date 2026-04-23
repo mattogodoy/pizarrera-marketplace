@@ -5,7 +5,7 @@ import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './constants';
 
 const LIST_INCLUDE = {
   images: { orderBy: { sortOrder: 'asc' } },
-  owner: { select: { id: true, name: true } },
+  owner: { select: { id: true, name: true, avatarPath: true } },
 } satisfies Prisma.ListingInclude;
 
 function buildWhere(opts: Partial<ListingSearch>): Prisma.ListingWhereInput {
@@ -54,14 +54,14 @@ export async function getListingById(id: string) {
     where: { id },
     include: {
       images: { orderBy: { sortOrder: 'asc' } },
-      owner: { select: { id: true, name: true, phone: true, email: true, address: true, status: true } },
+      owner: { select: { id: true, name: true, phone: true, email: true, address: true, status: true, avatarPath: true } },
     },
   });
 }
 
 export async function listOwnListings(ownerId: string) {
   return prisma.listing.findMany({
-    where: { ownerId },
+    where: { ownerId, state: { in: ['active', 'sold', 'hidden'] } },
     orderBy: [{ state: 'asc' }, { createdAt: 'desc' }],
     include: LIST_INCLUDE,
   });

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { auth, signOut } from '@/lib/auth';
+import { ChipLink } from '@/components/ui/Chip';
 
 export async function Header() {
   const t = await getTranslations('nav');
@@ -10,41 +11,34 @@ export async function Header() {
 
   return (
     <header className="border-b border-text-muted/10 bg-surface">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
         <Link href="/" className="text-lg font-bold text-primary">
           La Pizarrera
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex items-center gap-1">
           {user ? (
             <>
-              <Link
-                href="/new-listing"
-                className="rounded-lg bg-primary px-3 py-1.5 text-primary-fg font-semibold"
-              >
-                {t('publish')}
-              </Link>
-              <Link href="/account">{t('account')}</Link>
-              {user.isAdmin && <Link href="/admin">{t('admin')}</Link>}
+              <ChipLink href="/new-listing" variant="nav" active>{t('publish')}</ChipLink>
+              <ChipLink href="/account" variant="nav">{t('account')}</ChipLink>
+              {user.isAdmin && <ChipLink href="/admin" variant="nav">{t('admin')}</ChipLink>}
               <form
                 action={async () => {
                   'use server';
                   await signOut({ redirectTo: '/' });
                 }}
               >
-                <button type="submit" className="text-text-muted hover:text-primary">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[44px] items-center justify-center px-3 text-sm text-text-muted hover:text-primary focus-visible:outline-primary"
+                >
                   {t('logout')}
                 </button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login">{t('login')}</Link>
-              <Link
-                href="/signup"
-                className="rounded-lg bg-primary px-3 py-1.5 text-primary-fg font-semibold"
-              >
-                {t('signup')}
-              </Link>
+              <ChipLink href="/login" variant="nav">{t('login')}</ChipLink>
+              <ChipLink href="/signup" variant="nav" active>{t('signup')}</ChipLink>
             </>
           )}
         </nav>

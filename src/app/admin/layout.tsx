@@ -17,13 +17,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[220px_1fr]">
       <aside className="flex flex-col gap-2 text-sm">
         <p className="mb-2 font-semibold uppercase tracking-wider text-text-muted">{t('dashboard.title')}</p>
-        <Link href="/admin" className="hover:text-primary">Dashboard</Link>
+        <Link href="/admin" className="hover:text-primary">{t('dashboard.nav')}</Link>
         <NavItemWithBadge
           href="/admin/users?status=pending"
           label={t('dashboard.users')}
           count={pendingUsers}
           ariaLabel={`${pendingUsers} usuarios pendientes de aprobación`}
         />
+        <Link href="/admin/listings" className="hover:text-primary">{t('listings.title')}</Link>
         <Link href="/admin/external-services" className="hover:text-primary">{t('externalServices.title')}</Link>
         <NavItemWithBadge
           href="/admin/suggestions"
@@ -61,7 +62,7 @@ function NavItemWithBadge({
       {count > 0 && (
         <span
           aria-label={ariaLabel}
-          className="min-w-[20px] rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-semibold text-white"
+          className="min-w-[20px] rounded-full bg-danger px-1.5 py-0.5 text-center text-[10px] font-semibold text-danger-fg"
         >
           {count}
         </span>

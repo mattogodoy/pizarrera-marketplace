@@ -18,7 +18,7 @@ export function Field({ id, label, hint, error, children, className }: Props) {
       </label>
       {children}
       {hint && !error && <p className="text-xs text-text-muted">{hint}</p>}
-      {error && <p className="text-xs text-red-700">{error}</p>}
+      {error && <p className="text-xs text-danger-ink">{error}</p>}
     </div>
   );
 }

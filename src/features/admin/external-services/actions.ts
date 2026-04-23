@@ -1,6 +1,5 @@
 'use server';
 
-import type { ZodIssue } from 'zod';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import {
@@ -9,19 +8,9 @@ import {
   deleteExternalService,
 } from './service';
 import { externalServiceSchema, type ExternalServiceInput } from './schema';
-import { requireAdminId } from '@/features/admin/shared';
-
-// Flattens nested Zod issues to { "contact.email": "…", "title": "…" } so
-// the form can render errors next to each input (including nested contact
-// fields). First error per path wins.
-function collectFieldErrors(issues: readonly ZodIssue[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of issues) {
-    const key = issue.path.length === 0 ? '_root' : issue.path.join('.');
-    if (!(key in out)) out[key] = issue.message;
-  }
-  return out;
-}
+import { revalidateListingPages } from '@/features/listings/revalidate';
+import { requireAdminId } from '@/features/shared';
+import { collectFieldErrors } from '@/lib/zod-errors';
 
 type Result =
   | { ok: true; id: string }
@@ -36,8 +25,7 @@ export async function createExternalServiceAction(input: ExternalServiceInput): 
   }
   try {
     const listing = await createExternalService({ adminId, input: parsed.data });
-    revalidatePath('/services');
-    revalidatePath('/');
+    revalidateListingPages();
     revalidatePath('/admin');
     return { ok: true, id: listing.id };
   } catch {
@@ -60,8 +48,7 @@ export async function updateExternalServiceAction(
   }
   try {
     await updateExternalService({ adminId, listingId, input: parsed.data });
-    revalidatePath(`/listing/${listingId}`);
-    revalidatePath('/services');
+    revalidateListingPages(listingId);
     return { ok: true };
   } catch {
     return { ok: false, code: 'error' };

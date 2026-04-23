@@ -16,13 +16,14 @@ function hashToken(token: string): string {
 }
 
 export type RequestResult =
-  | { issued: true; token: string }
+  | { issued: true; token: string; name: string; email: string }
   | { issued: false };
 
 export async function requestPasswordReset(email: string): Promise<RequestResult> {
+  const normalized = email.toLowerCase().trim();
   const user = await prisma.user.findUnique({
-    where: { email: email.toLowerCase().trim() },
-    select: { id: true, status: true },
+    where: { email: normalized },
+    select: { id: true, status: true, name: true, email: true },
   });
   if (!user || user.status !== 'approved') return { issued: false };
 
@@ -34,7 +35,7 @@ export async function requestPasswordReset(email: string): Promise<RequestResult
       expiresAt: new Date(Date.now() + TOKEN_TTL_MS),
     },
   });
-  return { issued: true, token };
+  return { issued: true, token, name: user.name, email: user.email };
 }
 
 export type ConsumeResult =

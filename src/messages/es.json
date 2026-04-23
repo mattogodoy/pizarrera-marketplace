@@ -23,7 +23,11 @@
       "password": "Contraseña",
       "passwordHint": "Mínimo 8 caracteres.",
       "submit": "Crear cuenta",
-      "success": "¡Listo! Recibirás un correo cuando un administrador apruebe tu cuenta."
+      "success": "¡Listo! Recibirás un correo cuando un administrador apruebe tu cuenta.",
+      "errors": {
+        "duplicate": "Ya existe una cuenta con ese correo.",
+        "error": "Algo falló. Inténtalo de nuevo."
+      }
     },
     "login": {
       "title": "Iniciar sesión",
@@ -44,7 +48,8 @@
       "hint": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
       "email": "Correo electrónico",
       "submit": "Enviar enlace",
-      "success": "Si la dirección está registrada, en unos minutos recibirás un correo con el enlace."
+      "success": "Si la dirección está registrada, en unos minutos recibirás un correo con el enlace.",
+      "rateLimited": "Has pedido demasiados enlaces seguidos. Espera unos minutos e inténtalo de nuevo."
     },
     "reset": {
       "title": "Elegir nueva contraseña",
@@ -64,6 +69,12 @@
     "profile": {
       "title": "Mi perfil",
       "back": "Volver a mis publicaciones",
+      "avatar": {
+        "upload": "Subir foto",
+        "replace": "Cambiar foto",
+        "remove": "Quitar foto",
+        "hint": "Tu foto aparecerá junto a tus publicaciones."
+      },
       "info": {
         "title": "Datos personales",
         "name": "Nombre completo",
@@ -102,11 +113,24 @@
   "admin": {
     "dashboard": {
       "title": "Panel de administración",
+      "nav": "Dashboard",
       "users": "Usuarios",
-      "pending": "Pendientes de aprobación"
+      "pending": "Pendientes de aprobación",
+      "totalUsers": "Total",
+      "externalServices": "Servicios externos",
+      "pendingSuggestions": "Sugerencias pendientes",
+      "openReports": "Reportes abiertos"
     },
     "users": {
       "title": "Usuarios",
+      "all": "Todos",
+      "statusLabel": "Estado",
+      "columns": {
+        "name": "Nombre",
+        "email": "Email",
+        "status": "Estado",
+        "createdAt": "Creado"
+      },
       "status": { "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado", "deleted": "Eliminado" },
       "mainBadge": "Admin principal",
       "actions": {
@@ -135,6 +159,12 @@
     "suggestions": {
       "title": "Sugerencias de profesionales",
       "empty": "No hay sugerencias pendientes.",
+      "detail": {
+        "category": "Categoría",
+        "contact": "Contacto",
+        "suggestedBy": "Sugerido por",
+        "status": "Estado"
+      },
       "status": {
         "pending": "Pendiente",
         "accepted": "Aceptada",
@@ -178,6 +208,12 @@
     "reports": {
       "title": "Reportes",
       "empty": "No hay reportes sin resolver.",
+      "viewListing": "Ver publicación",
+      "detail": {
+        "reason": "Motivo",
+        "notes": "Detalles",
+        "reporter": "Reportado por"
+      },
       "columns": {
         "listing": "Publicación",
         "reason": "Motivo",
@@ -193,6 +229,28 @@
         "ban": "Banear al vendedor",
         "dismiss": "Descartar"
       }
+    },
+    "listings": {
+      "title": "Publicaciones",
+      "empty": "No hay publicaciones con este estado.",
+      "stateFilters": {
+        "all": "Todas",
+        "active": "Activas",
+        "sold": "Vendidas",
+        "hidden": "Ocultas"
+      },
+      "columns": {
+        "title": "Título",
+        "owner": "Propietario",
+        "state": "Estado",
+        "created": "Creada"
+      },
+      "state": {
+        "active": "Activa",
+        "sold": "Vendida",
+        "hidden": "Oculta"
+      },
+      "ownerExternal": "Servicio externo"
     },
     "audit": {
       "title": "Auditoría",
@@ -224,11 +282,22 @@
   },
   "errors": {
     "generic": "Algo salió mal. Por favor, inténtalo de nuevo o contacta con el administrador.",
-    "notFound": "No encontramos esta página."
+    "notFound": "No encontramos esta página.",
+    "oops": "¡Ups!",
+    "retry": "Volver a intentar"
+  },
+  "passwordInput": {
+    "show": "Mostrar",
+    "hide": "Ocultar"
   },
   "listings": {
     "emptyHome": "Todavía no hay publicaciones. ¡Publica la primera!",
     "emptySearch": "No encontramos nada que coincida con tu búsqueda.",
+    "nav": {
+      "back": "Foto anterior",
+      "next": "Foto siguiente",
+      "goToPhoto": "Ir a la foto {n}"
+    },
     "filters": {
       "all": "Todos",
       "products": "Productos",
@@ -367,6 +436,8 @@
   "suggestions": {
     "title": "Sugerir un profesional",
     "subtitle": "¿Conoces a alguien que hace bien su trabajo? Compártelo con los vecinos.",
+    "inviteBefore": "¿Conoces un buen profesional?",
+    "inviteLink": "Sugiérelo",
     "form": {
       "name": "Nombre del profesional o empresa",
       "category": "Categoría",

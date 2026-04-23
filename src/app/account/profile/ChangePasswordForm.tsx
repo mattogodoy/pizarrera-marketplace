@@ -1,53 +1,44 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Button } from '@/components/ui/Button';
-import { changePasswordAction } from '@/features/account/actions';
+import { Banner } from '@/components/ui/Banner';
+import { changePasswordAction, type ChangePasswordActionResult } from '@/features/account/actions';
+import { useActionForm } from '@/lib/use-action-form';
+
+type Code = Exclude<ChangePasswordActionResult, { ok: true }>['code'];
 
 export function ChangePasswordForm() {
   const t = useTranslations('account.profile.password');
   const [currentPassword, setCurrent] = useState('');
   const [newPassword, setNew] = useState('');
-  const [banner, setBanner] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
-  const [, startTransition] = useTransition();
+  const { submit, banner, pending } = useActionForm<Code>();
 
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        setBanner(null);
-        startTransition(async () => {
-          const r = await changePasswordAction({ currentPassword, newPassword });
-          if (r.ok) {
-            setBanner({ kind: 'ok', text: t('saved') });
-            setCurrent('');
-            setNew('');
-          } else {
-            const text =
-              r.code === 'wrong_password'
+        submit(
+          () => changePasswordAction({ currentPassword, newPassword }),
+          {
+            successMessage: t('saved'),
+            onSuccess: () => { setCurrent(''); setNew(''); },
+            errorMessage: (code) =>
+              code === 'wrong_password'
                 ? t('errors.wrong')
-                : r.code === 'invalid'
+                : code === 'invalid'
                   ? t('errors.invalid')
-                  : t('errors.error');
-            setBanner({ kind: 'err', text });
-          }
-        });
+                  : t('errors.error'),
+          },
+        );
       }}
     >
       <h2 className="text-lg font-semibold">{t('title')}</h2>
-      {banner && (
-        <p
-          className={`rounded-lg p-2 text-sm ${
-            banner.kind === 'ok' ? 'bg-mint-soft text-primary' : 'bg-red-50 text-red-800'
-          }`}
-        >
-          {banner.text}
-        </p>
-      )}
+      {banner && <Banner tone={banner.kind === 'ok' ? 'success' : 'error'}>{banner.text}</Banner>}
       <Field id="currentPassword" label={t('current')}>
         <PasswordInput
           id="currentPassword"
@@ -67,7 +58,7 @@ export function ChangePasswordForm() {
           required
         />
       </Field>
-      <Button type="submit" className="self-start">{t('save')}</Button>
+      <Button type="submit" className="self-start" disabled={pending}>{t('save')}</Button>
     </form>
   );
 }

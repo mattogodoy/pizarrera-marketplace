@@ -60,6 +60,27 @@ describe('admin reports service', () => {
     expect((await prisma.adminAction.findFirstOrThrow()).action).toBe('banned_user');
   });
 
+  it('banOwnerByReport on an external listing hides it and records the no-owner note', async () => {
+    const admin = await prisma.user.create({
+      data: { email: `a+${Math.random()}@a.a`, passwordHash: 'x', name: 'A', phone: '1', isAdmin: true, status: 'approved' },
+    });
+    const external = await prisma.listing.create({
+      data: {
+        kind: 'service', source: 'external', title: 'Externo', description: 'Descripción del servicio externo.',
+        category: 'GARDENING', priceCents: null, isFree: false, state: 'active',
+        externalContactJson: { name: 'Juan', phone: '600' },
+      },
+    });
+    const report = await prisma.report.create({
+      data: { listingId: external.id, reporterId: admin.id, reason: 'spam' },
+    });
+    await banOwnerByReport({ adminId: admin.id, reportId: report.id });
+    expect((await prisma.listing.findUniqueOrThrow({ where: { id: external.id } })).state).toBe('hidden');
+    const action = await prisma.adminAction.findFirstOrThrow({ where: { action: 'banned_user' } });
+    const snapshot = action.snapshotJson as { note?: string };
+    expect(snapshot.note).toMatch(/external listing/i);
+  });
+
   it('dismissReport marks report resolved without touching the listing', async () => {
     const { admin, listing, report } = await setup();
     await dismissReport({ adminId: admin.id, reportId: report.id });

@@ -17,27 +17,27 @@ describe('signup → approval → login', () => {
     });
 
     const parsed = signupSchema.parse({
-      name: 'María', email: 'maria@m.m', phone: '600', address: '', password: 'correcthorse',
+      name: 'María', email: 'maria@example.es', phone: '600', address: '', password: 'correcthorse',
     });
     const user = await createPendingUser(parsed);
     expect(user.status).toBe('pending');
 
-    const tryPending = await verifyCredentials('maria@m.m', 'correcthorse');
+    const tryPending = await verifyCredentials('maria@example.es', 'correcthorse');
     expect(tryPending.kind).toBe('status');
     if (tryPending.kind === 'status') expect(tryPending.status).toBe('pending');
 
     await approveUser({ adminId: admin.id, userId: user.id });
 
-    const ok = await verifyCredentials('maria@m.m', 'correcthorse');
+    const ok = await verifyCredentials('maria@example.es', 'correcthorse');
     expect(ok.kind).toBe('ok');
   });
 
   it('wrong password returns invalid', async () => {
     const u = await createPendingUser(signupSchema.parse({
-      name: 'X', email: 'x@x.x', phone: '1', address: '', password: 'correcthorse',
+      name: 'X', email: 'x@example.es', phone: '1', address: '', password: 'correcthorse',
     }));
     await prisma.user.update({ where: { id: u.id }, data: { status: 'approved' } });
-    const r = await verifyCredentials('x@x.x', 'wrong');
+    const r = await verifyCredentials('x@example.es', 'wrong');
     expect(r.kind).toBe('invalid');
   });
 });

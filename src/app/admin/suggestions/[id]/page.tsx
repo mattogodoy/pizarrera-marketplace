@@ -20,10 +20,10 @@ export default async function AdminSuggestionDetailPage({ params }: { params: Pr
     <main>
       <h1 className="mb-4 text-2xl font-bold">{s.name}</h1>
       <dl className="text-sm space-y-1">
-        <div><dt className="inline text-text-muted">Categoría: </dt><dd className="inline font-medium">{tCat(s.category)}</dd></div>
-        <div><dt className="inline text-text-muted">Contacto: </dt><dd className="inline font-medium">{s.contact}</dd></div>
-        <div><dt className="inline text-text-muted">Sugerido por: </dt><dd className="inline font-medium">{s.suggestedBy.name}</dd></div>
-        <div><dt className="inline text-text-muted">Estado: </dt><dd className="inline font-medium">{t(`status.${s.status}`)}</dd></div>
+        <div><dt className="inline text-text-muted">{t('detail.category')}: </dt><dd className="inline font-medium">{tCat(s.category)}</dd></div>
+        <div><dt className="inline text-text-muted">{t('detail.contact')}: </dt><dd className="inline font-medium">{s.contact}</dd></div>
+        <div><dt className="inline text-text-muted">{t('detail.suggestedBy')}: </dt><dd className="inline font-medium">{s.suggestedBy.name}</dd></div>
+        <div><dt className="inline text-text-muted">{t('detail.status')}: </dt><dd className="inline font-medium">{t(`status.${s.status}`)}</dd></div>
       </dl>
       {s.notes && <p className="mt-4 whitespace-pre-wrap text-text">{s.notes}</p>}
 

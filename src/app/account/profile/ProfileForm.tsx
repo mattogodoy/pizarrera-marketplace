@@ -2,13 +2,15 @@
 
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { updateProfileAction } from '@/features/account/actions';
+import { AvatarPicker } from './AvatarPicker';
 
 type Props = {
-  initial: { name: string; phone: string; address: string };
+  initial: { name: string; phone: string; address: string; avatarPath: string | null };
 };
 
 export function ProfileForm({ initial }: Props) {
@@ -16,6 +18,7 @@ export function ProfileForm({ initial }: Props) {
   const [name, setName] = useState(initial.name);
   const [phone, setPhone] = useState(initial.phone);
   const [address, setAddress] = useState(initial.address);
+  const [avatarPath, setAvatarPath] = useState<string | null>(initial.avatarPath);
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [, startTransition] = useTransition();
 
@@ -26,18 +29,15 @@ export function ProfileForm({ initial }: Props) {
         e.preventDefault();
         setStatus('idle');
         startTransition(async () => {
-          const r = await updateProfileAction({ name, phone, address });
+          const r = await updateProfileAction({ name, phone, address, avatarPath });
           setStatus(r.ok ? 'saved' : 'error');
         });
       }}
     >
       <h2 className="text-lg font-semibold">{t('title')}</h2>
-      {status === 'saved' && (
-        <p className="rounded-lg bg-mint-soft p-2 text-sm text-primary">{t('saved')}</p>
-      )}
-      {status === 'error' && (
-        <p className="rounded-lg bg-red-50 p-2 text-sm text-red-800">{t('error')}</p>
-      )}
+      {status === 'saved' && <Banner tone="success">{t('saved')}</Banner>}
+      {status === 'error' && <Banner>{t('error')}</Banner>}
+      <AvatarPicker value={avatarPath} name={name} onChange={setAvatarPath} />
       <Field id="name" label={t('name')}>
         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
       </Field>

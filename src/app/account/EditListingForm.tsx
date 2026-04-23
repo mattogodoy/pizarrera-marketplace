@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
@@ -82,7 +83,7 @@ export function EditListingForm({ listing, action, redirectTo }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      {banner && <p className="rounded-lg bg-red-50 text-red-800 text-sm p-3">{banner}</p>}
+      {banner && <Banner>{banner}</Banner>}
 
       <Field
         id="title"

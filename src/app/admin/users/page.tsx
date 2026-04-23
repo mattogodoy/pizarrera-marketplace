@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { listUsers } from '@/features/admin/users/queries';
+import { ChipLink } from '@/components/ui/Chip';
+import { Badge } from '@/components/ui/Badge';
 import type { UserStatus } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
@@ -18,27 +20,20 @@ export default async function AdminUsersPage({
   return (
     <main>
       <h1 className="mb-4 text-2xl font-bold">{t('title')}</h1>
-      <div className="mb-4 flex gap-2 text-sm">
-        <FilterLink href="/admin/users" active={!statusFilter}>
-          Todos
-        </FilterLink>
-        <FilterLink href="/admin/users?status=pending" active={statusFilter === 'pending'}>
-          {t('status.pending')}
-        </FilterLink>
-        <FilterLink href="/admin/users?status=approved" active={statusFilter === 'approved'}>
-          {t('status.approved')}
-        </FilterLink>
-        <FilterLink href="/admin/users?status=rejected" active={statusFilter === 'rejected'}>
-          {t('status.rejected')}
-        </FilterLink>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <ChipLink href="/admin/users" active={!statusFilter}>{t('all')}</ChipLink>
+        <ChipLink href="/admin/users?status=pending" active={statusFilter === 'pending'}>{t('status.pending')}</ChipLink>
+        <ChipLink href="/admin/users?status=approved" active={statusFilter === 'approved'}>{t('status.approved')}</ChipLink>
+        <ChipLink href="/admin/users?status=rejected" active={statusFilter === 'rejected'}>{t('status.rejected')}</ChipLink>
+        <ChipLink href="/admin/users?status=deleted" active={statusFilter === 'deleted'}>{t('status.deleted')}</ChipLink>
       </div>
       <table className="w-full border-collapse text-sm">
         <thead className="text-left text-text-muted">
           <tr>
-            <th className="py-2">Nombre</th>
-            <th>Email</th>
-            <th>Estado</th>
-            <th>Creado</th>
+            <th className="py-2">{t('columns.name')}</th>
+            <th>{t('columns.email')}</th>
+            <th>{t('columns.status')}</th>
+            <th>{t('columns.createdAt')}</th>
           </tr>
         </thead>
         <tbody>
@@ -48,23 +43,13 @@ export default async function AdminUsersPage({
                 <Link href={`/admin/users/${u.id}`} className="font-medium hover:text-primary">
                   {u.name}
                 </Link>
-                {u.isAdmin && (
-                  <span className="ml-2 rounded-full bg-mint-soft px-2 py-0.5 text-xs text-primary">
-                    admin
-                  </span>
-                )}
+                {u.isAdmin && <Badge tone="admin" className="ml-2">admin</Badge>}
               </td>
               <td>{u.email}</td>
               <td>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs ${
-                    u.status === 'pending'
-                      ? 'bg-yellow-100 text-yellow-900'
-                      : 'bg-mint-soft text-primary'
-                  }`}
-                >
+                <Badge tone={u.status === 'pending' ? 'pending' : u.status === 'deleted' ? 'danger' : 'ok'}>
                   {t(`status.${u.status}`)}
-                </span>
+                </Badge>
               </td>
               <td className="text-text-muted">{u.createdAt.toLocaleDateString('es-ES')}</td>
             </tr>
@@ -72,29 +57,6 @@ export default async function AdminUsersPage({
         </tbody>
       </table>
     </main>
-  );
-}
-
-function FilterLink({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`rounded-full px-3 py-1 ${
-        active
-          ? 'bg-primary text-primary-fg'
-          : 'bg-surface text-text hover:bg-mint-soft'
-      }`}
-    >
-      {children}
-    </Link>
   );
 }
 

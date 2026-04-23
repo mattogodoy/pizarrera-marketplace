@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { Banner } from '@/components/ui/Banner';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -37,7 +38,7 @@ export function SuggestProviderForm() {
         });
       }}
     >
-      {banner && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{banner}</p>}
+      {banner && <Banner>{banner}</Banner>}
       <Field id="name" label={tForm('name')}>
         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
       </Field>

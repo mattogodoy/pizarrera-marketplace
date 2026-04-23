@@ -22,13 +22,13 @@ export default async function AdminReportDetailPage({ params }: { params: Promis
       <h1 className="mb-2 text-2xl font-bold">{r.listing.title}</h1>
       <p className="text-sm">
         <Link href={`/listing/${r.listing.id}`} className="text-primary underline">
-          Ver publicación
+          {t('viewListing')}
         </Link>
       </p>
       <dl className="mt-4 text-sm space-y-1">
-        <div><dt className="inline text-text-muted">Motivo: </dt><dd className="inline font-medium">{r.reason}</dd></div>
-        {r.notes && <div><dt className="inline text-text-muted">Detalles: </dt><dd className="inline">{r.notes}</dd></div>}
-        <div><dt className="inline text-text-muted">Reportado por: </dt><dd className="inline">{r.reporter?.name ?? '—'}</dd></div>
+        <div><dt className="inline text-text-muted">{t('detail.reason')}: </dt><dd className="inline font-medium">{r.reason}</dd></div>
+        {r.notes && <div><dt className="inline text-text-muted">{t('detail.notes')}: </dt><dd className="inline">{r.notes}</dd></div>}
+        <div><dt className="inline text-text-muted">{t('detail.reporter')}: </dt><dd className="inline">{r.reporter?.name ?? '—'}</dd></div>
       </dl>
       {!r.resolvedAt && (
         <div className="mt-6 flex flex-wrap gap-3">

@@ -10,6 +10,15 @@
   --color-text: #0f1f18;
   --color-text-muted: #5a6b62;
 
+  /* State tokens. `-soft` variants are for tinted backgrounds (banners,
+     badges); `-fg` pairs with the saturated version for solid buttons. */
+  --color-danger: #c1272d;
+  --color-danger-fg: #ffffff;
+  --color-danger-soft: #fdecec;
+  --color-danger-ink: #7a1b1f;
+  --color-warn-soft: #fef7dc;
+  --color-warn-ink: #7a5a00;
+
   --font-sans: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
 }
 

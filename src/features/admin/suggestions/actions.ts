@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { acceptSuggestion, rejectSuggestion } from './service';
-import { requireAdminId } from '@/features/admin/shared';
+import { requireAdminId } from '@/features/shared';
 
 export async function acceptSuggestionAction(suggestionId: string) {
   const adminId = await requireAdminId();

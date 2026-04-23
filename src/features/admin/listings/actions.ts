@@ -1,8 +1,6 @@
 'use server';
 
-import type { ZodIssue } from 'zod';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
 import {
   adminHideListing,
   adminUnhideListing,
@@ -10,33 +8,20 @@ import {
   adminUpdateListing,
 } from './service';
 import { createListingSchema, type CreateListingInput } from '@/features/listings/schema';
-import { requireAdminId } from '@/features/admin/shared';
-
-function collectFieldErrors(issues: readonly ZodIssue[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of issues) {
-    const key = issue.path.length === 0 ? '_root' : issue.path.join('.');
-    if (!(key in out)) out[key] = issue.message;
-  }
-  return out;
-}
+import { revalidateListingPages } from '@/features/listings/revalidate';
+import { requireAdminId } from '@/features/shared';
+import { collectFieldErrors } from '@/lib/zod-errors';
 
 export async function adminHideListingAction(listingId: string) {
   const adminId = await requireAdminId();
   await adminHideListing({ adminId, listingId });
-  revalidatePath(`/listing/${listingId}`);
-  revalidatePath('/');
-  revalidatePath('/products');
-  revalidatePath('/services');
+  revalidateListingPages(listingId);
 }
 
 export async function adminUnhideListingAction(listingId: string) {
   const adminId = await requireAdminId();
   await adminUnhideListing({ adminId, listingId });
-  revalidatePath(`/listing/${listingId}`);
-  revalidatePath('/');
-  revalidatePath('/products');
-  revalidatePath('/services');
+  revalidateListingPages(listingId);
 }
 
 export async function adminDeleteListingAction(listingId: string) {
@@ -60,8 +45,7 @@ export async function adminUpdateListingAction(
   }
   try {
     await adminUpdateListing({ adminId, listingId, input: parsed.data });
-    revalidatePath(`/listing/${listingId}`);
-    revalidatePath('/');
+    revalidateListingPages(listingId);
     return { ok: true };
   } catch {
     return { ok: false, code: 'error' };

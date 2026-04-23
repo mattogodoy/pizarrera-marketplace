@@ -7,12 +7,14 @@ import {
   banOwnerByReport,
   dismissReport,
 } from './service';
-import { requireAdminId } from '@/features/admin/shared';
+import { revalidateListingPages } from '@/features/listings/revalidate';
+import { requireAdminId } from '@/features/shared';
 
 export async function hideListingByReportAction(reportId: string) {
   const adminId = await requireAdminId();
   await hideListingByReport({ adminId, reportId });
   revalidatePath('/admin/reports');
+  revalidateListingPages();
   redirect('/admin/reports');
 }
 
@@ -20,6 +22,7 @@ export async function banOwnerByReportAction(reportId: string) {
   const adminId = await requireAdminId();
   await banOwnerByReport({ adminId, reportId });
   revalidatePath('/admin/reports');
+  revalidateListingPages();
   redirect('/admin/reports');
 }
 

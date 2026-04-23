@@ -4,6 +4,8 @@ export const profileSchema = z.object({
   name: z.string().trim().min(1, 'Requerido').max(120),
   phone: z.string().trim().min(1, 'Requerido').max(40),
   address: z.string().trim().max(200).optional().default(''),
+  // null means "clear the avatar"; undefined means "leave unchanged".
+  avatarPath: z.string().trim().min(1).max(500).nullable().optional(),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 

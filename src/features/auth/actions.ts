@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { env } from '@/lib/env';
 import { sendEmail } from '@/lib/email';
@@ -11,6 +12,8 @@ import {
   passwordResetEmail,
 } from '@/lib/email-templates';
 import { limiters } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/ip';
+import { collectFieldErrors } from '@/lib/zod-errors';
 import { signupSchema } from './schema';
 import { createPendingUser } from './service';
 import {
@@ -26,11 +29,11 @@ import {
 
 export type SignupResult =
   | { ok: true }
-  | { ok: false; code: 'invalid' | 'duplicate' | 'error'; fieldErrors?: Record<string, string[]> };
+  | { ok: false; code: 'invalid' | 'duplicate' | 'error'; fieldErrors?: Record<string, string> };
 
 export async function signupAction(formData: FormData): Promise<SignupResult> {
   const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
+  const ip = getClientIp(h);
   const gate = limiters.signup.check(ip);
   if (!gate.allowed) return { ok: false, code: 'error' };
 
@@ -42,16 +45,19 @@ export async function signupAction(formData: FormData): Promise<SignupResult> {
     password: formData.get('password'),
   });
   if (!parsed.success) {
-    return { ok: false, code: 'invalid', fieldErrors: parsed.error.flatten().fieldErrors };
+    return { ok: false, code: 'invalid', fieldErrors: collectFieldErrors(parsed.error.issues) };
   }
 
-  const existing = await prisma.user.findUnique({ where: { email: parsed.data.email } });
-  if (existing) return { ok: false, code: 'duplicate' };
-
+  // Rely on the users.email @unique constraint rather than a pre-check —
+  // the pre-check has a TOCTOU race with concurrent submits of the same
+  // email. P2002 = unique constraint violation.
   let user;
   try {
     user = await createPendingUser(parsed.data);
-  } catch {
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      return { ok: false, code: 'duplicate' };
+    }
     return { ok: false, code: 'error' };
   }
 
@@ -89,20 +95,16 @@ export async function requestResetAction(
   if (!perEmail.allowed) return { ok: true }; // silent no-op
 
   const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
+  const ip = getClientIp(h);
   const gate = limiters.passwordReset.check(`reset:${ip}`);
   if (!gate.allowed) return { ok: false, code: 'rate_limited' };
 
   const result = await requestPasswordReset(parsed.data.email);
   if (result.issued) {
-    const user = await prisma.user.findUniqueOrThrow({
-      where: { email: parsed.data.email },
-      select: { name: true, email: true },
-    });
     await sendEmail({
-      to: user.email,
+      to: result.email,
       ...passwordResetEmail({
-        name: user.name,
+        name: result.name,
         resetUrl: `${env.APP_URL}/reset-password?token=${encodeURIComponent(result.token)}`,
       }),
     }).catch(() => {/* transport logs */});

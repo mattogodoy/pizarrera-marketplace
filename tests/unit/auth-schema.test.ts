@@ -14,14 +14,14 @@ describe('signupSchema', () => {
   });
 
   it('rejects short passwords', () => {
-    const r = signupSchema.safeParse({ name: 'x', email: 'a@b.c', phone: '1', address: '', password: 'short' });
+    const r = signupSchema.safeParse({ name: 'x', email: 'a@b.co', phone: '1', address: '', password: 'short' });
     expect(r.success).toBe(false);
   });
 });
 
 describe('loginSchema', () => {
   it('requires email and password', () => {
-    expect(loginSchema.safeParse({ email: 'a@b.c', password: 'whatever' }).success).toBe(true);
+    expect(loginSchema.safeParse({ email: 'a@b.co', password: 'whatever' }).success).toBe(true);
     expect(loginSchema.safeParse({ email: 'nope', password: '' }).success).toBe(false);
   });
 });

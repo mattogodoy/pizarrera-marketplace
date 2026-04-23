@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
 import { listOwnListings } from '@/features/listings/queries';
 import { Button } from '@/components/ui/Button';
+import { ChipLink } from '@/components/ui/Chip';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { EmptyState } from '@/components/listings/EmptyState';
 import {
@@ -47,20 +48,25 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
-      <div className="flex gap-2 text-sm mb-4">
+      <div className="mb-4 flex flex-wrap gap-2">
         {(['active', 'sold', 'hidden'] as const).map((s) => (
-          <Link
-            key={s}
-            href={`/account?tab=${s}`}
-            className={`rounded-full px-3 py-1 ${tabFilter === s ? 'bg-primary text-primary-fg' : 'bg-surface text-text'}`}
-          >
+          <ChipLink key={s} href={`/account?tab=${s}`} active={tabFilter === s}>
             {t(`tabs.${s}`)}
-          </Link>
+          </ChipLink>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <EmptyState title={t('noListings')} />
+        <EmptyState
+          title={t('noListings')}
+          action={
+            tabFilter === 'active' ? (
+              <Link href="/new-listing" className="inline-flex">
+                <Button>{t('newCta')}</Button>
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <ul className="flex flex-col gap-3">
           {shown.map((l) => {
