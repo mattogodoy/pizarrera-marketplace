@@ -14,6 +14,15 @@ import {
 } from '@/features/listings/categories';
 import { MAX_IMAGES } from '@/features/listings/constants';
 import { updateListingAction } from '@/features/listings/actions';
+import type { CreateListingInput } from '@/features/listings/schema';
+
+type UpdateAction = (
+  listingId: string,
+  input: CreateListingInput,
+) => Promise<
+  | { ok: true }
+  | { ok: false; code: 'invalid' | 'forbidden' | 'error'; fieldErrors?: Record<string, string> }
+>;
 
 type Props = {
   listing: {
@@ -26,9 +35,17 @@ type Props = {
     category: string;
     images: { path: string; sortOrder: number }[];
   };
+  // Which server action handles the save. Defaults to the owner flow;
+  // the admin edit page passes adminUpdateListingAction to bypass the
+  // ownership check.
+  action?: UpdateAction;
+  // Where to go on success. Default: back to /account (owner view).
+  redirectTo?: string;
 };
 
-export function EditListingForm({ listing }: Props) {
+export function EditListingForm({ listing, action, redirectTo }: Props) {
+  const submitAction: UpdateAction = action ?? updateListingAction;
+  const successPath = redirectTo ?? '/account';
   const t = useTranslations('listings.new');
   const tAcc = useTranslations('listings.account.edit');
   const tCatProd = useTranslations('categories.product');
@@ -57,9 +74,9 @@ export function EditListingForm({ listing }: Props) {
     const input = listing.kind === 'product'
       ? { kind: 'product' as const, ...base, priceCents: isFree ? null : priceCents, isFree }
       : { kind: 'service' as const, ...base, priceCents: null, isFree: false as const };
-    const r = await updateListingAction(listing.id, input);
+    const r = await submitAction(listing.id, input);
     setSaving(false);
-    if (r.ok) router.push('/account');
+    if (r.ok) router.push(successPath);
     else setBanner(r.code === 'invalid' ? t('errors.invalid') : t('errors.error'));
   }
 
@@ -138,7 +155,7 @@ export function EditListingForm({ listing }: Props) {
       </Field>
 
       <div className="flex justify-end gap-3">
-        <Button variant="ghost" onClick={() => router.push('/account')}>
+        <Button variant="ghost" onClick={() => router.push(successPath)}>
           {tAcc('cancel')}
         </Button>
         <Button onClick={save} disabled={saving}>

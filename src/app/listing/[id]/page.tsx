@@ -2,8 +2,14 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
+import { Button } from '@/components/ui/Button';
 import { getListingById } from '@/features/listings/queries';
 import { hasUnresolvedReport } from '@/features/reports/queries';
+import {
+  adminHideListingAction,
+  adminUnhideListingAction,
+  adminDeleteListingAction,
+} from '@/features/admin/listings/actions';
 import { PhotoCarousel } from '@/components/listings/PhotoCarousel';
 
 export const dynamic = 'force-dynamic';
@@ -11,15 +17,21 @@ export const dynamic = 'force-dynamic';
 export default async function ListingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const listing = await getListingById(id);
-  if (!listing || listing.state === 'hidden') notFound();
+  if (!listing) notFound();
 
   const session = await auth().catch(() => null);
   const isLoggedIn = !!session?.user?.id;
+  const isAdmin = Boolean(session?.user?.isAdmin);
+  // Anonymous users never see hidden listings. Admins can, so they can
+  // unhide or moderate further from the detail page.
+  if (listing.state === 'hidden' && !isAdmin) notFound();
+
   const alreadyReported = isLoggedIn
     ? await hasUnresolvedReport({ reporterId: session!.user!.id, listingId: listing.id })
     : false;
   const t = await getTranslations('listings.detail');
   const tCard = await getTranslations('listings.card');
+  const tAdmin = await getTranslations('listings.detail.admin');
   const tCat = await getTranslations(`categories.${listing.kind}`);
   const tReports = await getTranslations('reports');
 
@@ -56,6 +68,41 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
         <p className="mt-4 text-sm text-text-muted">
           {t('categoryLabel')}: {tCat(listing.category)}
         </p>
+        {isAdmin && (
+          <section className="mt-6 rounded-2xl border border-text-muted/20 bg-surface p-4">
+            <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-text-muted">
+              {tAdmin('title')}
+            </h2>
+            {listing.state === 'hidden' && (
+              <p className="mb-3 rounded-lg bg-yellow-50 p-2 text-xs text-yellow-900">
+                {tAdmin('hiddenNotice')}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={
+                  listing.source === 'external'
+                    ? `/admin/external-services/${listing.id}/edit`
+                    : `/admin/listings/${listing.id}/edit`
+                }
+              >
+                <Button variant="secondary">{tAdmin('edit')}</Button>
+              </Link>
+              {listing.state !== 'hidden' ? (
+                <form action={async () => { 'use server'; await adminHideListingAction(listing.id); }}>
+                  <Button variant="secondary" type="submit">{tAdmin('hide')}</Button>
+                </form>
+              ) : (
+                <form action={async () => { 'use server'; await adminUnhideListingAction(listing.id); }}>
+                  <Button variant="secondary" type="submit">{tAdmin('unhide')}</Button>
+                </form>
+              )}
+              <form action={async () => { 'use server'; await adminDeleteListingAction(listing.id); }}>
+                <Button variant="danger" type="submit">{tAdmin('delete')}</Button>
+              </form>
+            </div>
+          </section>
+        )}
       </div>
       <aside className="rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="text-sm uppercase tracking-wider text-text-muted mb-3">{t('contact')}</h2>

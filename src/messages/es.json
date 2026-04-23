@@ -260,7 +260,15 @@
       "address": "Dirección",
       "categoryLabel": "Categoría",
       "postedBy": "Publicado por",
-      "postedAt": "Publicado"
+      "postedAt": "Publicado",
+      "admin": {
+        "title": "Gestión de administración",
+        "hiddenNotice": "Esta publicación está oculta. Solo la ven los administradores.",
+        "edit": "Editar",
+        "hide": "Ocultar",
+        "unhide": "Mostrar",
+        "delete": "Eliminar"
+      }
     },
     "account": {
       "title": "Mi cuenta",
