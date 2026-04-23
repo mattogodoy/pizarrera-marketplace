@@ -57,3 +57,6 @@ storage/
 .testcontainers/
 
 /src/generated/prisma
+
+# Local Claude Code permission allow-list (machine-specific)
+.claude/settings.local.json
