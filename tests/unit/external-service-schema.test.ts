@@ -41,8 +41,8 @@ describe('externalServiceSchema', () => {
     expect(r.success).toBe(false);
   });
 
-  it('rejects zero images', () => {
-    expect(externalServiceSchema.safeParse({ ...base, images: [] }).success).toBe(false);
+  it('accepts zero images', () => {
+    expect(externalServiceSchema.safeParse({ ...base, images: [] }).success).toBe(true);
   });
 
   it('rejects more than 3 images', () => {

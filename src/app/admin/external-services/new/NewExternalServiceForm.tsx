@@ -39,10 +39,21 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
   const [url, setUrl] = useState(initial.contact.url);
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [, startTransition] = useTransition();
+
+  function applyResult(r: Awaited<ReturnType<typeof createExternalServiceAction>> | { ok: true } | { ok: false; code: 'invalid' | 'forbidden' | 'error'; fieldErrors?: Record<string, string> }) {
+    if (r.ok) {
+      router.push('/admin/external-services');
+      return;
+    }
+    setBanner(t(`errors.${r.code}`));
+    setFieldErrors(r.fieldErrors ?? {});
+  }
 
   function submit() {
     setBanner(null);
+    setFieldErrors({});
     setSaving(true);
     startTransition(async () => {
       const payload = {
@@ -52,13 +63,11 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
       if (mode === 'create') {
         const r = await createExternalServiceAction(payload);
         setSaving(false);
-        if (r.ok) router.push('/admin/external-services');
-        else setBanner(t(`errors.${r.code}`));
+        applyResult(r);
       } else if (initial.id) {
         const r = await updateExternalServiceAction(initial.id, payload);
         setSaving(false);
-        if (r.ok) router.push('/admin/external-services');
-        else setBanner(t(`errors.${r.code}`));
+        applyResult(r);
       }
     });
   }
@@ -67,10 +76,10 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
     <div className="flex flex-col gap-5">
       {banner && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{banner}</p>}
 
-      <Field id="title" label={t('title')} hint={t('titleHint')}>
+      <Field id="title" label={t('title')} hint={t('titleHint')} error={fieldErrors['title']}>
         <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />
       </Field>
-      <Field id="description" label={t('description')}>
+      <Field id="description" label={t('description')} error={fieldErrors['description']}>
         <textarea
           id="description"
           value={description}
@@ -80,7 +89,7 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
           className="w-full rounded-lg border border-text-muted/30 bg-surface px-4 py-3 text-base"
         />
       </Field>
-      <Field id="category" label={t('category')} hint={t('categoryHint')}>
+      <Field id="category" label={t('category')} hint={t('categoryHint')} error={fieldErrors['category']}>
         <div className="grid grid-cols-2 gap-2">
           {SERVICE_CATEGORIES.map((c) => (
             <button
@@ -100,23 +109,26 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
       <section className="rounded-2xl bg-surface p-4 shadow-sm">
         <h2 className="text-lg font-semibold mb-3">{t('contact')}</h2>
         <p className="mb-3 text-sm text-text-muted">{t('contactHint')}</p>
+        {fieldErrors['contact'] && (
+          <p className="mb-3 rounded-lg bg-red-50 p-2 text-sm text-red-800">{fieldErrors['contact']}</p>
+        )}
         <div className="flex flex-col gap-3">
-          <Field id="name" label={t('contactName')}>
+          <Field id="name" label={t('contactName')} error={fieldErrors['contact.name']}>
             <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
           </Field>
-          <Field id="phone" label={t('phone')}>
+          <Field id="phone" label={t('phone')} error={fieldErrors['contact.phone']}>
             <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} />
           </Field>
-          <Field id="email" label={t('email')}>
+          <Field id="email" label={t('email')} error={fieldErrors['contact.email']}>
             <Input id="email" value={email} onChange={(e) => setEmail(e.target.value)} type="email" maxLength={200} />
           </Field>
-          <Field id="url" label={t('url')}>
+          <Field id="url" label={t('url')} error={fieldErrors['contact.url']}>
             <Input id="url" value={url} onChange={(e) => setUrl(e.target.value)} type="url" maxLength={500} />
           </Field>
         </div>
       </section>
 
-      <Field id="photos" label={t('photos')}>
+      <Field id="photos" label={t('photos')} error={fieldErrors['images']}>
         <PhotoUploader photos={images} maxImages={MAX_IMAGES.service} onChange={setImages} />
       </Field>
 

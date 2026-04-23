@@ -25,7 +25,7 @@ export const externalServiceSchema = z.object({
   title: z.string().trim().min(3, 'Mínimo 3 caracteres').max(120),
   description: z.string().trim().min(10, 'Mínimo 10 caracteres').max(4000),
   category: z.string().trim().min(1),
-  images: z.array(imageSchema).min(1, 'Al menos una foto').max(MAX_IMAGES.service, `Máximo ${MAX_IMAGES.service} fotos`),
+  images: z.array(imageSchema).max(MAX_IMAGES.service, `Máximo ${MAX_IMAGES.service} fotos`),
   contact: contactSchema,
 }).superRefine((v, ctx) => {
   if (!(SERVICE_CATEGORIES as readonly string[]).includes(v.category)) {
