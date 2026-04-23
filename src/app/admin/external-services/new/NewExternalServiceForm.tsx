@@ -143,6 +143,7 @@ export function ExternalServiceForm({ initial, mode }: { initial: Initial; mode:
               type="button"
               onClick={() => {
                 if (!initial.id) return;
+                if (!window.confirm(t('confirmDelete'))) return;
                 deleteExternalServiceAction(initial.id).catch((err: { digest?: string }) => {
                   // Server actions signal redirects by throwing a digest marker;
                   // re-throw so Next can perform the navigation.

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
 import { Button } from '@/components/ui/Button';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { getListingById } from '@/features/listings/queries';
 import { hasUnresolvedReport } from '@/features/reports/queries';
 import {
@@ -97,9 +98,12 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                   <Button variant="secondary" type="submit">{tAdmin('unhide')}</Button>
                 </form>
               )}
-              <form action={async () => { 'use server'; await adminDeleteListingAction(listing.id); }}>
-                <Button variant="danger" type="submit">{tAdmin('delete')}</Button>
-              </form>
+              <ConfirmButton
+                action={async () => { 'use server'; await adminDeleteListingAction(listing.id); }}
+                confirmMessage={tAdmin('confirmDelete')}
+              >
+                {tAdmin('delete')}
+              </ConfirmButton>
             </div>
           </section>
         )}

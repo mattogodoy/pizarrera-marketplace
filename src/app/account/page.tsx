@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
 import { listOwnListings } from '@/features/listings/queries';
 import { Button } from '@/components/ui/Button';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { EmptyState } from '@/components/listings/EmptyState';
 import {
   setListingStateAction,
@@ -102,9 +103,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                       <Button variant="secondary" type="submit">{t('actions.unhide')}</Button>
                     </form>
                   )}
-                  <form action={async () => { 'use server'; await deleteListingAction(l.id); }}>
-                    <Button variant="danger" type="submit">{t('actions.delete')}</Button>
-                  </form>
+                  <ConfirmButton
+                    action={async () => { 'use server'; await deleteListingAction(l.id); }}
+                    confirmMessage={t('actions.confirmDelete')}
+                  >
+                    {t('actions.delete')}
+                  </ConfirmButton>
                 </div>
               </li>
             );

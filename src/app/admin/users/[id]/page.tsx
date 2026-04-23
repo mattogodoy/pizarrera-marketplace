@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/Button';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { auth } from '@/lib/auth';
 import { getUserDetail } from '@/features/admin/users/queries';
 import {
@@ -56,9 +57,12 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           </form>
         )}
         {user.status !== 'deleted' && !user.isMainAdmin && (
-          <form action={async () => { 'use server'; await deleteUserAction(user.id); }}>
-            <Button variant="danger">{t('actions.delete')}</Button>
-          </form>
+          <ConfirmButton
+            action={async () => { 'use server'; await deleteUserAction(user.id); }}
+            confirmMessage={t('actions.confirmDelete')}
+          >
+            {t('actions.delete')}
+          </ConfirmButton>
         )}
       </div>
 

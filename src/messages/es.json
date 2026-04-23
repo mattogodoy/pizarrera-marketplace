@@ -114,7 +114,8 @@
         "reject": "Rechazar",
         "promote": "Hacer administrador",
         "demote": "Quitar administrador",
-        "delete": "Eliminar"
+        "delete": "Eliminar",
+        "confirmDelete": "¿Eliminar este usuario? Sus publicaciones se ocultarán y no podrá iniciar sesión."
       },
       "setPassword": {
         "title": "Asignar contraseña",
@@ -165,6 +166,7 @@
         "submit": "Crear servicio",
         "save": "Guardar cambios",
         "delete": "Eliminar",
+        "confirmDelete": "¿Eliminar este servicio externo? Esta acción no se puede deshacer.",
         "cancel": "Cancelar",
         "errors": {
           "invalid": "Revisa los datos.",
@@ -267,7 +269,8 @@
         "edit": "Editar",
         "hide": "Ocultar",
         "unhide": "Mostrar",
-        "delete": "Eliminar"
+        "delete": "Eliminar",
+        "confirmDelete": "¿Eliminar esta publicación permanentemente? Esta acción no se puede deshacer."
       }
     },
     "account": {
@@ -290,7 +293,8 @@
         "confirmDeleteTitle": "¿Eliminar esta publicación?",
         "confirmDeleteBody": "Esta acción no se puede deshacer.",
         "confirmDeleteYes": "Sí, eliminar",
-        "confirmDeleteNo": "Cancelar"
+        "confirmDeleteNo": "Cancelar",
+        "confirmDelete": "¿Eliminar esta publicación? Esta acción no se puede deshacer."
       },
       "edit": {
         "title": "Editar publicación",
