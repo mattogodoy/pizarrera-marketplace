@@ -84,6 +84,17 @@ export async function deleteUser({ adminId, userId }: Args): Promise<User> {
   );
 }
 
+// Thrown when setUserPassword refuses to act on another admin. Prevents
+// lateral takeover: one admin shouldn't be able to hijack another admin's
+// account via this back door. An admin who needs a new password uses
+// /account/profile (with their current password) or /forgot-password.
+export class AdminTargetError extends Error {
+  constructor() {
+    super('admin_target');
+    this.name = 'AdminTargetError';
+  }
+}
+
 export async function setUserPassword({
   adminId,
   userId,
@@ -94,6 +105,7 @@ export async function setUserPassword({
     { adminId, action: 'set_user_password', targetType: 'user', targetId: userId },
     async (tx) => {
       const before = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      if (before.isAdmin) throw new AdminTargetError();
       const result = await tx.user.update({
         where: { id: userId },
         data: { passwordHash },

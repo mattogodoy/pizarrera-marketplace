@@ -29,6 +29,7 @@ export function SetPasswordForm({ userId }: { userId: string }) {
           const map: Record<string, string> = {
             invalid: t('errors.invalid'),
             forbidden: t('errors.forbidden'),
+            admin_target: t('errors.adminTarget'),
             error: t('errors.error'),
           };
           setBanner({ kind: 'err', text: map[r.code] ?? t('errors.error') });

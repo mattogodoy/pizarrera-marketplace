@@ -125,6 +125,7 @@
         "errors": {
           "invalid": "La contraseña debe tener al menos 8 caracteres.",
           "forbidden": "No tienes permiso para hacer esto.",
+          "adminTarget": "No puedes asignar la contraseña de otro administrador. Debe hacerlo esa persona desde su perfil.",
           "error": "No pudimos asignar la contraseña. Inténtalo otra vez."
         }
       }

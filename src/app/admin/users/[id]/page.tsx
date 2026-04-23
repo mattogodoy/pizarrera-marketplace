@@ -53,7 +53,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
         )}
       </div>
 
-      {user.status !== 'deleted' && (
+      {user.status !== 'deleted' && !user.isAdmin && (
         <section className="mt-8 rounded-2xl bg-surface p-6 shadow-sm">
           <SetPasswordForm userId={user.id} />
         </section>

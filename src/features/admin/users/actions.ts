@@ -41,7 +41,7 @@ export async function deleteUserAction(userId: string) {
 
 export type SetPasswordResult =
   | { ok: true }
-  | { ok: false; code: 'invalid' | 'forbidden' | 'error' };
+  | { ok: false; code: 'invalid' | 'forbidden' | 'admin_target' | 'error' };
 
 export async function setUserPasswordAction(
   userId: string,
@@ -59,7 +59,8 @@ export async function setUserPasswordAction(
     await svc.setUserPassword({ adminId: id, userId, newPassword });
     revalidatePath(`/admin/users/${userId}`);
     return { ok: true };
-  } catch {
+  } catch (e) {
+    if (e instanceof svc.AdminTargetError) return { ok: false, code: 'admin_target' };
     return { ok: false, code: 'error' };
   }
 }
