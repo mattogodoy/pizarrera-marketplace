@@ -4,7 +4,7 @@ import { approveUser, rejectUser, promoteToAdmin, demoteFromAdmin, deleteUser } 
 
 async function makeAdmin() {
   return prisma.user.create({
-    data: { email: `a+${Math.random()}@a.a`, passwordHash: 'x', name: 'Admin', phone: '1', isAdmin: true, status: 'approved' },
+    data: { email: `a+${Math.random()}@a.a`, passwordHash: 'x', name: 'Admin', phone: '1', isAdmin: true, isMainAdmin: true, status: 'approved' },
   });
 }
 

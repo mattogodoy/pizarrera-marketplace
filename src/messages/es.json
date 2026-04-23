@@ -108,6 +108,7 @@
     "users": {
       "title": "Usuarios",
       "status": { "pending": "Pendiente", "approved": "Aprobado", "rejected": "Rechazado", "deleted": "Eliminado" },
+      "mainBadge": "Admin principal",
       "actions": {
         "approve": "Aprobar",
         "reject": "Rechazar",

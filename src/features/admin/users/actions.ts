@@ -25,12 +25,23 @@ export async function rejectUserAction(userId: string, note?: string) {
 }
 export async function promoteAction(userId: string) {
   const session = await auth();
-  await svc.promoteToAdmin({ adminId: adminId(session), userId });
+  try {
+    await svc.promoteToAdmin({ adminId: adminId(session), userId });
+  } catch (e) {
+    if (e instanceof svc.NotMainAdminError) throw new Error('forbidden');
+    throw e;
+  }
   revalidatePath(`/admin/users/${userId}`);
 }
 export async function demoteAction(userId: string) {
   const session = await auth();
-  await svc.demoteFromAdmin({ adminId: adminId(session), userId });
+  try {
+    await svc.demoteFromAdmin({ adminId: adminId(session), userId });
+  } catch (e) {
+    if (e instanceof svc.NotMainAdminError) throw new Error('forbidden');
+    if (e instanceof svc.CannotDemoteMainAdminError) throw new Error('cannot_demote_main_admin');
+    throw e;
+  }
   revalidatePath(`/admin/users/${userId}`);
 }
 export async function deleteUserAction(userId: string) {

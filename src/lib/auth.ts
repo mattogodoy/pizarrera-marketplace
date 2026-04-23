@@ -10,16 +10,23 @@ import { loginSchema } from '@/features/auth/schema';
 declare module 'next-auth' {
   interface User {
     isAdmin?: boolean;
+    isMainAdmin?: boolean;
     locale?: string;
   }
   interface Session extends DefaultSession {
-    user: DefaultSession['user'] & { id: string; isAdmin: boolean; locale: string };
+    user: DefaultSession['user'] & {
+      id: string;
+      isAdmin: boolean;
+      isMainAdmin: boolean;
+      locale: string;
+    };
   }
 }
 
 type AppJWT = {
   id?: string;
   isAdmin?: boolean;
+  isMainAdmin?: boolean;
   locale?: string;
 } & Record<string, unknown>;
 
@@ -71,6 +78,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: result.user.email,
           name: result.user.name,
           isAdmin: result.user.isAdmin,
+          isMainAdmin: result.user.isMainAdmin,
           locale: result.user.locale,
         };
       },
@@ -82,6 +90,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         t.id = user.id;
         t.isAdmin = Boolean(user.isAdmin);
+        t.isMainAdmin = Boolean(user.isMainAdmin);
         t.locale = user.locale ?? 'es';
       }
       return t;
@@ -92,14 +101,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Re-check the user every request so admin revokes land immediately.
       const current = await prisma.user.findUnique({
         where: { id: t.id },
-        select: { id: true, status: true, isAdmin: true, locale: true, name: true, email: true },
+        select: {
+          id: true, status: true, isAdmin: true, isMainAdmin: true,
+          locale: true, name: true, email: true,
+        },
       });
       if (!current || current.status !== 'approved') {
         // Returning a session with no user id makes `session.user` effectively unauthenticated.
-        return { ...session, user: { ...session.user, id: '', isAdmin: false, locale: 'es' } };
+        return {
+          ...session,
+          user: { ...session.user, id: '', isAdmin: false, isMainAdmin: false, locale: 'es' },
+        };
       }
       session.user.id = current.id;
       session.user.isAdmin = current.isAdmin;
+      session.user.isMainAdmin = current.isMainAdmin;
       session.user.locale = current.locale;
       session.user.name = current.name;
       session.user.email = current.email;

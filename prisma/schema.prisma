@@ -70,6 +70,7 @@ model User {
   address         String?
   locale          String     @default("es")
   isAdmin         Boolean    @default(false) @map("is_admin")
+  isMainAdmin     Boolean    @default(false) @map("is_main_admin")
   status          UserStatus @default(pending)
   createdAt       DateTime   @default(now()) @map("created_at")
   approvedAt      DateTime?  @map("approved_at")

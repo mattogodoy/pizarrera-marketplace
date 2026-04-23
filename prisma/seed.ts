@@ -16,19 +16,34 @@ async function main() {
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
-    console.log(`Admin ${email} already exists (status=${existing.status}, isAdmin=${existing.isAdmin}).`);
+    console.log(
+      `Admin ${email} already exists (status=${existing.status}, isAdmin=${existing.isAdmin}, isMainAdmin=${existing.isMainAdmin}).`,
+    );
     return;
   }
+
+  // If no main admin exists yet, the bootstrap admin becomes it. Otherwise
+  // we just create a regular admin — main-admin status is a scarce resource.
+  const currentMain = await prisma.user.findFirst({ where: { isMainAdmin: true } });
+  const shouldBeMain = currentMain === null;
 
   await prisma.user.create({
     data: {
       email: email.toLowerCase().trim(),
       passwordHash: await bcrypt.hash(password, 12),
-      name, phone, isAdmin: true, status: 'approved',
+      name,
+      phone,
+      isAdmin: true,
+      isMainAdmin: shouldBeMain,
+      status: 'approved',
       approvedAt: new Date(),
     },
   });
-  console.log(`Seeded first admin: ${email}`);
+  console.log(
+    shouldBeMain
+      ? `Seeded main admin: ${email}`
+      : `Seeded admin (not main — main already exists): ${email}`,
+  );
 }
 
 main().finally(() => prisma.$disconnect());

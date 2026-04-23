@@ -38,6 +38,15 @@ Uploaded images are written to `./storage/uploads/YYYY/MM/<uuid>.webp` and serve
 - **Reports** at `/admin/reports` (hide listing, ban owner, or dismiss).
 - **Audit log** at `/admin/audit` — read-only, every admin mutation lands here.
 
+### Admin tiers — main admin vs. regular admins
+
+There are two levels of admin:
+
+- **Regular admins** (`is_admin=true`) — approve/reject signups, moderate listings, manage external services, triage suggestions and reports.
+- **Main admin** (`is_admin=true` AND `is_main_admin=true`) — can also **promote / demote** other admins. There's exactly one main admin, seeded from the bootstrap step. The main admin can't be demoted through the UI (only via a direct DB edit), so promotion control has a stable root of trust.
+
+To transfer main-admin status: update the row in `users` directly — `UPDATE users SET is_main_admin = true WHERE email = 'new@admin.tld'` and `UPDATE users SET is_main_admin = false WHERE email = 'old@admin.tld'`. The migration backfilled the oldest existing admin as main for pre-existing deployments.
+
 > The email must contain a dot after the `@` (e.g., `admin@local.dev`, not `admin@local`) — the login schema validates a standard `user@host.tld` shape.
 
 > Note: on this machine, Postgres is mapped to port 5433 (5432 was already in use). Update your `.env` `DATABASE_URL` accordingly if you hit a port conflict locally.

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/Button';
+import { auth } from '@/lib/auth';
 import { getUserDetail } from '@/features/admin/users/queries';
 import {
   approveUserAction, rejectUserAction, promoteAction, demoteAction, deleteUserAction,
@@ -13,6 +14,8 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
   const { id } = await params;
   const user = await getUserDetail(id);
   if (!user) notFound();
+  const session = await auth().catch(() => null);
+  const viewerIsMainAdmin = Boolean(session?.user?.isMainAdmin);
   const t = await getTranslations('admin.users');
 
   return (
@@ -22,7 +25,13 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       {user.address && <p className="text-text-muted">{user.address}</p>}
       <p className="mt-2 text-sm">
         Estado: <span className="font-medium">{t(`status.${user.status}`)}</span>
-        {user.isAdmin && <span className="ml-2 rounded-full bg-mint-soft px-2 py-0.5 text-xs text-primary">admin</span>}
+        {user.isMainAdmin ? (
+          <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-fg">
+            {t('mainBadge')}
+          </span>
+        ) : user.isAdmin ? (
+          <span className="ml-2 rounded-full bg-mint-soft px-2 py-0.5 text-xs text-primary">admin</span>
+        ) : null}
       </p>
 
       <div className="mt-6 flex flex-wrap gap-3">
@@ -36,17 +45,17 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             </form>
           </>
         )}
-        {user.status === 'approved' && !user.isAdmin && (
+        {viewerIsMainAdmin && user.status === 'approved' && !user.isAdmin && (
           <form action={async () => { 'use server'; await promoteAction(user.id); }}>
             <Button variant="secondary">{t('actions.promote')}</Button>
           </form>
         )}
-        {user.isAdmin && (
+        {viewerIsMainAdmin && user.isAdmin && !user.isMainAdmin && (
           <form action={async () => { 'use server'; await demoteAction(user.id); }}>
             <Button variant="secondary">{t('actions.demote')}</Button>
           </form>
         )}
-        {user.status !== 'deleted' && (
+        {user.status !== 'deleted' && !user.isMainAdmin && (
           <form action={async () => { 'use server'; await deleteUserAction(user.id); }}>
             <Button variant="danger">{t('actions.delete')}</Button>
           </form>

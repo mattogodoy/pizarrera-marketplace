@@ -29,6 +29,7 @@ export function getUserDetail(id: string) {
       address: true,
       status: true,
       isAdmin: true,
+      isMainAdmin: true,
       createdAt: true,
       approvedAt: true,
       approvedBy: { select: { id: true, name: true } },

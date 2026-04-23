@@ -42,10 +42,41 @@ export async function rejectUser({ adminId, userId, note }: Args & { note?: stri
   return updated;
 }
 
+// Thrown when a regular admin tries to promote/demote another user.
+// Only the main admin (isMainAdmin=true) can manage the admin role.
+export class NotMainAdminError extends Error {
+  constructor() {
+    super('not_main_admin');
+    this.name = 'NotMainAdminError';
+  }
+}
+
+// Thrown when trying to demote the main admin through this UI — main-admin
+// changes must go through a privileged out-of-band path to avoid
+// locking the system's root of trust.
+export class CannotDemoteMainAdminError extends Error {
+  constructor() {
+    super('cannot_demote_main_admin');
+    this.name = 'CannotDemoteMainAdminError';
+  }
+}
+
+async function assertMainAdmin(
+  tx: Parameters<Parameters<typeof withAudit>[1]>[0],
+  adminId: string,
+): Promise<void> {
+  const caller = await tx.user.findUnique({
+    where: { id: adminId },
+    select: { isMainAdmin: true },
+  });
+  if (!caller?.isMainAdmin) throw new NotMainAdminError();
+}
+
 export async function promoteToAdmin({ adminId, userId }: Args): Promise<User> {
   return withAudit(
     { adminId, action: 'promoted_admin', targetType: 'user', targetId: userId },
     async (tx) => {
+      await assertMainAdmin(tx, adminId);
       const before = await tx.user.findUniqueOrThrow({ where: { id: userId } });
       const result = await tx.user.update({ where: { id: userId }, data: { isAdmin: true } });
       return { result, snapshot: { email: before.email, previouslyAdmin: before.isAdmin } };
@@ -57,7 +88,9 @@ export async function demoteFromAdmin({ adminId, userId }: Args): Promise<User> 
   return withAudit(
     { adminId, action: 'demoted_admin', targetType: 'user', targetId: userId },
     async (tx) => {
+      await assertMainAdmin(tx, adminId);
       const before = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      if (before.isMainAdmin) throw new CannotDemoteMainAdminError();
       const result = await tx.user.update({ where: { id: userId }, data: { isAdmin: false } });
       return { result, snapshot: { email: before.email, previouslyAdmin: before.isAdmin } };
     },
