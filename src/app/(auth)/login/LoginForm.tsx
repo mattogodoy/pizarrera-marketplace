@@ -8,6 +8,7 @@ import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Button } from '@/components/ui/Button';
+import { checkLoginStatusAction } from '@/features/auth/actions';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
@@ -21,22 +22,30 @@ export function LoginForm() {
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
+        const email = String(fd.get('email') ?? '');
         startTransition(async () => {
           const res = await signIn('credentials', {
-            email: String(fd.get('email') ?? ''),
+            email,
             password: String(fd.get('password') ?? ''),
             redirect: false,
           });
           if (res?.error) {
-            const marker = res.error.match(/STATUS:(\w+)/)?.[1] ?? 'invalid';
+            // Try the explicit marker first (rate_limited survives the v5
+            // error flattening in most builds). Fall back to a status peek
+            // on the email so pending/rejected/deleted accounts get the
+            // right message even when Auth.js swallows the thrown marker.
+            const marker = res.error.match(/STATUS:(\w+)/)?.[1];
+            if (marker === 'rate_limited') {
+              setError(t('errors.rateLimited'));
+              return;
+            }
+            const status = await checkLoginStatusAction(email);
             const map: Record<string, string> = {
-              invalid: t('errors.invalid'),
               pending: t('errors.pending'),
               rejected: t('errors.rejected'),
               deleted: t('errors.deleted'),
-              rate_limited: t('errors.rateLimited'),
             };
-            setError(map[marker] ?? t('errors.invalid'));
+            setError(map[status] ?? t('errors.invalid'));
             return;
           }
           router.push('/');

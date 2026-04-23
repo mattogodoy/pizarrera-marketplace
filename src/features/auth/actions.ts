@@ -111,6 +111,28 @@ export async function requestResetAction(
   return { ok: true };
 }
 
+// Called by the LoginForm ONLY after signIn already failed. Auth.js v5 beta
+// flattens authorize() errors to a generic 'CredentialsSignin', so our
+// STATUS:pending / STATUS:rejected / STATUS:deleted markers never reach the
+// client. This action looks up the user by email and reveals only the three
+// non-approved statuses. Approved users and unknown emails both return
+// 'none', so a wrong password still shows the generic "invalid" message.
+export async function checkLoginStatusAction(
+  email: string,
+): Promise<'none' | 'pending' | 'rejected' | 'deleted'> {
+  const normalized = (email ?? '').toLowerCase().trim();
+  if (!normalized) return 'none';
+  const user = await prisma.user.findUnique({
+    where: { email: normalized },
+    select: { status: true },
+  });
+  if (!user) return 'none';
+  if (user.status === 'pending' || user.status === 'rejected' || user.status === 'deleted') {
+    return user.status;
+  }
+  return 'none';
+}
+
 export async function resetPasswordAction(
   input: ResetPasswordInput,
 ): Promise<{ ok: true } | { ok: false; code: 'invalid' | 'invalid_token' }> {
