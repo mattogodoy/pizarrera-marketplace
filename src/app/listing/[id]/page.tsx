@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
 import { getListingById } from '@/features/listings/queries';
+import { hasUnresolvedReport } from '@/features/reports/queries';
 import { PhotoCarousel } from '@/components/listings/PhotoCarousel';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,9 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
 
   const session = await auth().catch(() => null);
   const isLoggedIn = !!session?.user?.id;
+  const alreadyReported = isLoggedIn
+    ? await hasUnresolvedReport({ reporterId: session!.user!.id, listingId: listing.id })
+    : false;
   const t = await getTranslations('listings.detail');
   const tCard = await getTranslations('listings.card');
   const tCat = await getTranslations(`categories.${listing.kind}`);
@@ -42,7 +46,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
           )}
         </div>
         <p className="mt-4 whitespace-pre-wrap text-text">{listing.description}</p>
-        {isLoggedIn && (
+        {isLoggedIn && !alreadyReported && (
           <p className="mt-4">
             <Link href={`/listing/${listing.id}/report`} className="text-sm text-text-muted hover:text-primary">
               {tReports('linkLabel')}

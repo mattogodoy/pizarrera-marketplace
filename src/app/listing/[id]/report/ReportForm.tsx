@@ -34,8 +34,18 @@ export function ReportForm({ listingId }: { listingId: string }) {
         setBanner(null);
         startTransition(async () => {
           const r = await createReportAction({ listingId, reason, notes });
-          if (r.ok) setDone(true);
-          else setBanner(t(`errors.${r.code}`));
+          if (r.ok) {
+            setDone(true);
+            return;
+          }
+          const map: Record<string, string> = {
+            invalid: t('errors.invalid'),
+            forbidden: t('errors.forbidden'),
+            rate_limited: t('errors.rateLimited'),
+            already_reported: t('errors.alreadyReported'),
+            error: t('errors.error'),
+          };
+          setBanner(map[r.code] ?? t('errors.error'));
         });
       }}
     >

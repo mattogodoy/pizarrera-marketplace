@@ -365,10 +365,12 @@
     "submit": "Enviar reporte",
     "success": "Gracias. Los administradores revisarán el reporte.",
     "linkLabel": "Reportar publicación",
+    "alreadyReported": "Ya reportaste esta publicación. Los administradores la están revisando.",
     "errors": {
       "invalid": "Revisa los datos.",
       "forbidden": "Necesitas una cuenta aprobada para reportar.",
       "rateLimited": "Has enviado muchos reportes seguidos. Espera un rato.",
+      "alreadyReported": "Ya tienes un reporte pendiente para esta publicación.",
       "error": "Algo salió mal. Inténtalo otra vez."
     }
   },
