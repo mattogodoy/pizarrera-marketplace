@@ -55,9 +55,14 @@ describe('createListingSchema', () => {
     expect(r.success).toBe(false);
   });
 
-  it('rejects zero images', () => {
+  it('rejects zero images for a product', () => {
     const r = createListingSchema.safeParse({ ...baseProduct, images: [] });
     expect(r.success).toBe(false);
+  });
+
+  it('accepts zero images for a service', () => {
+    const r = createListingSchema.safeParse({ ...baseService, images: [] });
+    expect(r.success).toBe(true);
   });
 
   it('rejects too many images for a service (> 3)', () => {

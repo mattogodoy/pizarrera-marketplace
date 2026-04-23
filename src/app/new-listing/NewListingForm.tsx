@@ -103,7 +103,8 @@ export function NewListingForm() {
       case 'category':
         return draft.category.length > 0 && draft.category !== '';
       case 'photos':
-        return draft.images.length >= 1;
+        // Products need at least 1 photo; services are optional.
+        return draft.kind === 'service' || draft.images.length >= 1;
       case 'review':
         return true;
     }

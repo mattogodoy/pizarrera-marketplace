@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(SKIP_DB=1 npm test -- tests/unit/external-service-schema.test.ts)"
+      "Bash(SKIP_DB=1 npm test -- tests/unit/external-service-schema.test.ts)",
+      "Bash(SKIP_DB=1 npm test -- tests/unit/listings-schema.test.ts)"
     ]
   }
 }

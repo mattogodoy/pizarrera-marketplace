@@ -11,7 +11,9 @@ const commonFields = {
   title: z.string().trim().min(3, 'Mínimo 3 caracteres').max(120),
   description: z.string().trim().min(10, 'Mínimo 10 caracteres').max(4000),
   category: z.string().trim().min(1),
-  images: z.array(imageSchema).min(1, 'Al menos una foto'),
+  // Min-images check is kind-specific (see superRefine): products need at
+  // least 1 photo, services are optional.
+  images: z.array(imageSchema),
 };
 
 const productShape = z.object({
@@ -44,6 +46,13 @@ export const createListingSchema = base.superRefine((data, ctx) => {
       code: z.ZodIssueCode.custom,
       path: ['images'],
       message: `Máximo ${maxImgs} fotos`,
+    });
+  }
+  if (data.kind === 'product' && data.images.length < 1) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['images'],
+      message: 'Al menos una foto',
     });
   }
   if (data.kind === 'product') {

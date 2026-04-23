@@ -303,7 +303,7 @@
       "photos": {
         "label": "Fotos",
         "hintProduct": "Hasta 5 fotos. La primera es la principal.",
-        "hintService": "Hasta 3 fotos. La primera es la principal.",
+        "hintService": "Hasta 3 fotos (opcional). La primera es la principal.",
         "add": "Agregar fotos",
         "dropOrPick": "Arrastra fotos aquí o haz clic",
         "uploading": "Subiendo…",
