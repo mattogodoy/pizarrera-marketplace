@@ -68,6 +68,7 @@ model User {
   name            String
   phone           String
   address         String?
+  avatarPath      String?    @map("avatar_path")
   locale          String     @default("es")
   isAdmin         Boolean    @default(false) @map("is_admin")
   isMainAdmin     Boolean    @default(false) @map("is_main_admin")
@@ -112,7 +113,8 @@ model Listing {
   reports Report[]
 
   @@index([kind, state])
-  @@index([ownerId])
+  @@index([state, createdAt])
+  @@index([ownerId, state])
   @@map("listings")
 }
 

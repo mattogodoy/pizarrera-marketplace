@@ -14,7 +14,7 @@ CREATE TYPE "ListingState" AS ENUM ('active', 'sold', 'hidden');
 CREATE TYPE "SuggestionStatus" AS ENUM ('pending', 'accepted', 'rejected');
 
 -- CreateEnum
-CREATE TYPE "AdminActionType" AS ENUM ('approved_user', 'rejected_user', 'promoted_admin', 'demoted_admin', 'deleted_user', 'edited_listing', 'deleted_listing', 'created_external_service', 'accepted_suggestion', 'rejected_suggestion', 'hid_listing_via_report', 'banned_user', 'dismissed_report');
+CREATE TYPE "AdminActionType" AS ENUM ('approved_user', 'rejected_user', 'promoted_admin', 'demoted_admin', 'deleted_user', 'set_user_password', 'edited_listing', 'deleted_listing', 'created_external_service', 'accepted_suggestion', 'rejected_suggestion', 'hid_listing_via_report', 'banned_user', 'dismissed_report');
 
 -- CreateEnum
 CREATE TYPE "AdminActionTarget" AS ENUM ('user', 'listing', 'suggestion', 'report');
@@ -27,8 +27,10 @@ CREATE TABLE "users" (
     "name" TEXT NOT NULL,
     "phone" TEXT NOT NULL,
     "address" TEXT,
+    "avatar_path" TEXT,
     "locale" TEXT NOT NULL DEFAULT 'es',
     "is_admin" BOOLEAN NOT NULL DEFAULT false,
+    "is_main_admin" BOOLEAN NOT NULL DEFAULT false,
     "status" "UserStatus" NOT NULL DEFAULT 'pending',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "approved_at" TIMESTAMP(3),
@@ -145,6 +147,18 @@ CREATE TABLE "auth_verification_tokens" (
     "expires" TIMESTAMP(3) NOT NULL
 );
 
+-- CreateTable
+CREATE TABLE "password_reset_tokens" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "token_hash" TEXT NOT NULL,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+    "consumed_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "password_reset_tokens_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
@@ -174,6 +188,12 @@ CREATE UNIQUE INDEX "auth_verification_tokens_token_key" ON "auth_verification_t
 
 -- CreateIndex
 CREATE UNIQUE INDEX "auth_verification_tokens_identifier_token_key" ON "auth_verification_tokens"("identifier", "token");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "password_reset_tokens_token_hash_key" ON "password_reset_tokens"("token_hash");
+
+-- CreateIndex
+CREATE INDEX "password_reset_tokens_user_id_idx" ON "password_reset_tokens"("user_id");
 
 -- AddForeignKey
 ALTER TABLE "users" ADD CONSTRAINT "users_approved_by_id_fkey" FOREIGN KEY ("approved_by_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -207,3 +227,6 @@ ALTER TABLE "auth_accounts" ADD CONSTRAINT "auth_accounts_user_id_fkey" FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE "auth_sessions" ADD CONSTRAINT "auth_sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "password_reset_tokens" ADD CONSTRAINT "password_reset_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
