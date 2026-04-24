@@ -30,7 +30,7 @@ export async function ListingsGrid({ rawSearchParams, kind, heading, showSuggest
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      {heading && <h1 className="mb-6 text-3xl font-bold">{heading}</h1>}
+      {heading && <h1 className="mb-6 text-2xl font-bold sm:text-3xl">{heading}</h1>}
       <FilterBar activeKind={kind} />
       {showSuggestInvite && <InviteLink />}
       <div className="mt-6">

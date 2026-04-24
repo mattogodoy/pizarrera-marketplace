@@ -15,51 +15,59 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[220px_1fr]">
-      <aside className="flex flex-col gap-2 text-sm">
-        <p className="mb-2 font-semibold uppercase tracking-wider text-text-muted">{t('dashboard.title')}</p>
-        <Link href="/admin" className="hover:text-primary">{t('dashboard.nav')}</Link>
-        <NavItemWithBadge
+      <aside className="flex flex-col">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
+          {t('dashboard.title')}
+        </p>
+        <NavItem href="/admin">{t('dashboard.nav')}</NavItem>
+        <NavItem
           href="/admin/users?status=pending"
-          label={t('dashboard.users')}
           count={pendingUsers}
           ariaLabel={`${pendingUsers} usuarios pendientes de aprobación`}
-        />
-        <Link href="/admin/listings" className="hover:text-primary">{t('listings.title')}</Link>
-        <Link href="/admin/external-services" className="hover:text-primary">{t('externalServices.title')}</Link>
-        <NavItemWithBadge
+        >
+          {t('dashboard.users')}
+        </NavItem>
+        <NavItem href="/admin/listings">{t('listings.title')}</NavItem>
+        <NavItem href="/admin/external-services">{t('externalServices.title')}</NavItem>
+        <NavItem
           href="/admin/suggestions"
-          label={t('suggestions.title')}
           count={pendingSuggestions}
           ariaLabel={`${pendingSuggestions} sugerencias pendientes`}
-        />
-        <NavItemWithBadge
+        >
+          {t('suggestions.title')}
+        </NavItem>
+        <NavItem
           href="/admin/reports"
-          label={t('reports.title')}
           count={openReports}
           ariaLabel={`${openReports} reportes pendientes`}
-        />
-        <Link href="/admin/audit" className="hover:text-primary">{t('audit.title')}</Link>
+        >
+          {t('reports.title')}
+        </NavItem>
+        <NavItem href="/admin/audit">{t('audit.title')}</NavItem>
       </aside>
       <section>{children}</section>
     </div>
   );
 }
 
-function NavItemWithBadge({
+function NavItem({
   href,
-  label,
   count,
   ariaLabel,
+  children,
 }: {
   href: string;
-  label: string;
-  count: number;
-  ariaLabel: string;
+  count?: number;
+  ariaLabel?: string;
+  children: ReactNode;
 }) {
   return (
-    <Link href={href} className="flex items-center justify-between gap-2 hover:text-primary">
-      <span>{label}</span>
-      {count > 0 && (
+    <Link
+      href={href}
+      className="-mx-2 flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-2 text-base hover:bg-mint-soft focus-visible:outline-primary"
+    >
+      <span>{children}</span>
+      {count !== undefined && count > 0 && (
         <span
           aria-label={ariaLabel}
           className="min-w-[20px] rounded-full bg-danger px-1.5 py-0.5 text-center text-[10px] font-semibold text-danger-fg"
@@ -70,4 +78,3 @@ function NavItemWithBadge({
     </Link>
   );
 }
-
