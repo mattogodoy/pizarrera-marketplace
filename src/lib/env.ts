@@ -9,7 +9,18 @@ const Schema = z.object({
   SMTP_PORT: z.coerce.number().int().positive(),
   SMTP_USER: z.string().min(1),
   SMTP_PASS: z.string().min(1),
-  SMTP_FROM: z.string().email(),
+  // Accepts either a bare email ("noreply@example.com") or an RFC 5322
+  // name-plus-address form ("La Pizarrera <noreply@example.com>").
+  // Nodemailer parses both natively.
+  SMTP_FROM: z
+    .string()
+    .min(1)
+    .refine(
+      (v) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ||
+        /^.+<[^\s@]+@[^\s@]+\.[^\s@]+>$/.test(v),
+      { message: 'Debe ser un email o "Nombre <email>"' },
+    ),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 });
 
