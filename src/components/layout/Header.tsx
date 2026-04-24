@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { auth, signOut } from '@/lib/auth';
@@ -12,7 +13,8 @@ export async function Header() {
   return (
     <header className="border-b border-text-muted/10 bg-surface">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
-        <Link href="/" className="text-lg font-bold text-primary">
+        <Link href="/" className="inline-flex items-center gap-2 text-lg font-bold text-primary">
+          <Image src="/logo.png" alt="" width={28} height={28} priority />
           La Pizarrera
         </Link>
         <nav className="flex items-center gap-1">

@@ -14,5 +14,5 @@ export default async function HomePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const raw = await searchParams;
-  return <ListingsGrid rawSearchParams={raw} heading="La Pizarrera" />;
+  return <ListingsGrid rawSearchParams={raw} heading="El mercadillo de La Pizarrera" />;
 }
