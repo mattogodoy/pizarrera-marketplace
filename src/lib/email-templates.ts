@@ -16,15 +16,15 @@ export function newSignupAdminEmail(args: {
   approvalUrl: string;
 }): Tpl {
   const subject = `Nueva solicitud: ${args.userName}`;
-  const text = `Un nuevo usuario quiere unirse a La Pizarrera.\nNombre: ${args.userName}\nEmail: ${args.userEmail}\nRevisá la solicitud: ${args.approvalUrl}`;
+  const text = `Un nuevo usuario quiere unirse a La Pizarrera.\nNombre: ${args.userName}\nEmail: ${args.userEmail}\nRevisa la solicitud: ${args.approvalUrl}`;
   const html = `<p>Un nuevo usuario quiere unirse a La Pizarrera.</p><p><strong>Nombre:</strong> ${escapeHtml(args.userName)}<br><strong>Email:</strong> ${escapeHtml(args.userEmail)}</p><p><a href="${escapeHtml(args.approvalUrl)}">Revisar la solicitud</a></p>`;
   return { subject, text, html };
 }
 
 export function accountApprovedEmail(args: { name: string; loginUrl: string }): Tpl {
   const subject = 'Tu cuenta fue aprobada';
-  const text = `Hola ${args.name},\n\nTu cuenta en La Pizarrera fue aprobada. Ya podés iniciar sesión: ${args.loginUrl}`;
-  const html = `<p>Hola <strong>${escapeHtml(args.name)}</strong>,</p><p>Tu cuenta fue aprobada. Ya podés iniciar sesión.</p><p><a href="${escapeHtml(args.loginUrl)}">Entrar</a></p>`;
+  const text = `Hola ${args.name},\n\nTu cuenta en La Pizarrera fue aprobada. Ya puedes iniciar sesión: ${args.loginUrl}`;
+  const html = `<p>Hola <strong>${escapeHtml(args.name)}</strong>,</p><p>Tu cuenta fue aprobada. Ya puedes iniciar sesión.</p><p><a href="${escapeHtml(args.loginUrl)}">Entrar</a></p>`;
   return { subject, text, html };
 }
 
