@@ -6,6 +6,7 @@ export const profileSchema = z.object({
   address: z.string().trim().max(200).optional().default(''),
   // null means "clear the avatar"; undefined means "leave unchanged".
   avatarPath: z.string().trim().min(1).max(500).nullable().optional(),
+  notifyOnNewListing: z.boolean(),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 

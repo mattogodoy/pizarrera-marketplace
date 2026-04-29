@@ -36,6 +36,18 @@ export function accountRejectedEmail(args: { name: string; note?: string }): Tpl
   return { subject, text, html };
 }
 
+export function newListingEmail(args: {
+  listingTitle: string;
+  listingUrl: string;
+  kindLabel: string; // e.g. "producto" or "servicio"
+  ownerName: string;
+}): Tpl {
+  const subject = `Nuevo ${args.kindLabel} en La Pizarrera: ${args.listingTitle}`;
+  const text = `${args.ownerName} acaba de publicar un nuevo ${args.kindLabel} en La Pizarrera:\n\n${args.listingTitle}\n\nMíralo aquí: ${args.listingUrl}\n\nPuedes desactivar estos avisos desde tu perfil.`;
+  const html = `<p><strong>${escapeHtml(args.ownerName)}</strong> acaba de publicar un nuevo ${escapeHtml(args.kindLabel)} en La Pizarrera:</p><p><strong>${escapeHtml(args.listingTitle)}</strong></p><p><a href="${escapeHtml(args.listingUrl)}">Ver la publicación</a></p><p style="color:#5a6b62;font-size:12px">Puedes desactivar estos avisos desde tu perfil.</p>`;
+  return { subject, text, html };
+}
+
 export function passwordResetEmail(args: { name: string; resetUrl: string }): Tpl {
   const subject = 'Restablecer tu contraseña';
   const text = `Hola ${args.name},\n\nRecibimos una solicitud para restablecer tu contraseña en La Pizarrera. Úsalo dentro de una hora: ${args.resetUrl}\n\nSi no fuiste tú, ignora este correo.`;

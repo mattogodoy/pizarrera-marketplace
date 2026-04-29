@@ -9,6 +9,7 @@ import {
 } from './service';
 import { externalServiceSchema, type ExternalServiceInput } from './schema';
 import { revalidateListingPages } from '@/features/listings/revalidate';
+import { notifySubscribersOfNewListing } from '@/features/listings/notifications';
 import { requireAdminId } from '@/features/shared';
 import { collectFieldErrors } from '@/lib/zod-errors';
 
@@ -27,6 +28,13 @@ export async function createExternalServiceAction(input: ExternalServiceInput): 
     const listing = await createExternalService({ adminId, input: parsed.data });
     revalidateListingPages();
     revalidatePath('/admin');
+    void notifySubscribersOfNewListing({
+      listingId: listing.id,
+      listingTitle: listing.title,
+      kind: 'service',
+      ownerId: null,
+      ownerName: parsed.data.contact.name,
+    }).catch(() => {/* transport errors swallowed */});
     return { ok: true, id: listing.id };
   } catch {
     return { ok: false, code: 'error' };

@@ -14,7 +14,14 @@ export default async function ProfilePage() {
   if (!session?.user?.id) redirect('/login?next=/account/profile');
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { name: true, phone: true, address: true, email: true, avatarPath: true },
+    select: {
+      name: true,
+      phone: true,
+      address: true,
+      email: true,
+      avatarPath: true,
+      notifyOnNewListing: true,
+    },
   });
   if (!user) notFound();
 
@@ -38,6 +45,7 @@ export default async function ProfilePage() {
           phone: user.phone,
           address: user.address ?? '',
           avatarPath: user.avatarPath,
+          notifyOnNewListing: user.notifyOnNewListing,
         }}
       />
 

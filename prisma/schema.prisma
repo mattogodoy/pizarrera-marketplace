@@ -69,6 +69,7 @@ model User {
   phone           String
   address         String?
   avatarPath      String?    @map("avatar_path")
+  notifyOnNewListing Boolean @default(true) @map("notify_on_new_listing")
   locale          String     @default("es")
   isAdmin         Boolean    @default(false) @map("is_admin")
   isMainAdmin     Boolean    @default(false) @map("is_main_admin")

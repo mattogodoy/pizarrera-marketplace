@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { prisma } from '@/lib/db';
 import { limiters } from '@/lib/rate-limit';
 import { ownsUploadPath } from '@/lib/uploads';
 import { getClientIp } from '@/lib/ip';
@@ -14,6 +15,7 @@ import {
 } from './service';
 import { createListingSchema, type CreateListingInput } from './schema';
 import { revalidateListingPages } from './revalidate';
+import { notifySubscribersOfNewListing } from './notifications';
 import type { ListingState } from '@prisma/client';
 
 export async function createListingAction(
@@ -36,6 +38,19 @@ export async function createListingAction(
   try {
     const listing = await createListing({ ownerId: userId, input: parsed.data });
     revalidateListingPages();
+    // Fire-and-forget — flaky SMTP shouldn't block the publish flow.
+    // We need the owner's name for the email, fetched alongside.
+    const owner = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true },
+    });
+    void notifySubscribersOfNewListing({
+      listingId: listing.id,
+      listingTitle: listing.title,
+      kind: listing.kind,
+      ownerId: userId,
+      ownerName: owner?.name ?? '',
+    }).catch(() => {/* transport errors swallowed */});
     return { ok: true, id: listing.id };
   } catch {
     return { ok: false, code: 'error' };

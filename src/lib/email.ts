@@ -9,14 +9,19 @@ const transport = nodemailer.createTransport({
 });
 
 export async function sendEmail(args: {
-  to: string | string[];
+  to?: string | string[];
+  bcc?: string | string[];
   subject: string;
   html: string;
   text: string;
 }) {
   await transport.sendMail({
     from: env.SMTP_FROM,
-    to: Array.isArray(args.to) ? args.to.join(',') : args.to,
+    // Either `to` (visible) or `bcc` (private) is required by SMTP. For
+    // fan-outs to many neighbours we use bcc with `to` mirroring the from
+    // address so recipients don't see each other's emails.
+    to: args.to ? (Array.isArray(args.to) ? args.to.join(',') : args.to) : env.SMTP_FROM,
+    bcc: Array.isArray(args.bcc) ? args.bcc.join(',') : args.bcc,
     subject: args.subject,
     html: args.html,
     text: args.text,

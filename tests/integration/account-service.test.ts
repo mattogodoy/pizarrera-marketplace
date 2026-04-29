@@ -27,7 +27,7 @@ describe('account service', () => {
 
   it('updateProfile updates name/phone/address and ignores empty address', async () => {
     const u = await makeUser();
-    const r = await updateProfile({ userId: u.id, input: { name: 'María', phone: '600', address: '' } });
+    const r = await updateProfile({ userId: u.id, input: { name: 'María', phone: '600', address: '', notifyOnNewListing: true } });
     expect(r.name).toBe('María');
     expect(r.phone).toBe('600');
     expect(r.address).toBeNull();

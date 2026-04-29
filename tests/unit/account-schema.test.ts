@@ -8,17 +8,20 @@ describe('profileSchema', () => {
         name: 'María López',
         phone: '600111222',
         address: 'Calle del Pino 14',
+        notifyOnNewListing: true,
       }).success,
     ).toBe(true);
   });
 
   it('accepts an empty address', () => {
-    const r = profileSchema.safeParse({ name: 'X', phone: '1', address: '' });
+    const r = profileSchema.safeParse({ name: 'X', phone: '1', address: '', notifyOnNewListing: true });
     expect(r.success).toBe(true);
   });
 
   it('rejects missing name', () => {
-    expect(profileSchema.safeParse({ name: '', phone: '1', address: '' }).success).toBe(false);
+    expect(
+      profileSchema.safeParse({ name: '', phone: '1', address: '', notifyOnNewListing: true }).success,
+    ).toBe(false);
   });
 });
 

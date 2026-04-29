@@ -14,6 +14,7 @@ export async function updateProfile(args: { userId: string; input: ProfileInput 
       // Only touch avatarPath when the caller explicitly sent a value
       // (string to set, null to clear). Undefined leaves the column alone.
       ...(input.avatarPath !== undefined ? { avatarPath: input.avatarPath } : {}),
+      notifyOnNewListing: input.notifyOnNewListing,
     },
   });
 }

@@ -10,7 +10,13 @@ import { updateProfileAction } from '@/features/account/actions';
 import { AvatarPicker } from './AvatarPicker';
 
 type Props = {
-  initial: { name: string; phone: string; address: string; avatarPath: string | null };
+  initial: {
+    name: string;
+    phone: string;
+    address: string;
+    avatarPath: string | null;
+    notifyOnNewListing: boolean;
+  };
 };
 
 export function ProfileForm({ initial }: Props) {
@@ -19,6 +25,7 @@ export function ProfileForm({ initial }: Props) {
   const [phone, setPhone] = useState(initial.phone);
   const [address, setAddress] = useState(initial.address);
   const [avatarPath, setAvatarPath] = useState<string | null>(initial.avatarPath);
+  const [notifyOnNewListing, setNotifyOnNewListing] = useState(initial.notifyOnNewListing);
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [, startTransition] = useTransition();
 
@@ -29,7 +36,7 @@ export function ProfileForm({ initial }: Props) {
         e.preventDefault();
         setStatus('idle');
         startTransition(async () => {
-          const r = await updateProfileAction({ name, phone, address, avatarPath });
+          const r = await updateProfileAction({ name, phone, address, avatarPath, notifyOnNewListing });
           setStatus(r.ok ? 'saved' : 'error');
         });
       }}
@@ -47,6 +54,20 @@ export function ProfileForm({ initial }: Props) {
       <Field id="address" label={t('address')}>
         <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} />
       </Field>
+
+      <label className="flex items-start gap-3 rounded-lg bg-mint-soft/40 p-3">
+        <input
+          type="checkbox"
+          checked={notifyOnNewListing}
+          onChange={(e) => setNotifyOnNewListing(e.target.checked)}
+          className="mt-1 h-5 w-5 accent-primary"
+        />
+        <span>
+          <span className="block text-base">{t('notifyOnNewListing')}</span>
+          <span className="block text-xs text-text-muted">{t('notifyOnNewListingHint')}</span>
+        </span>
+      </label>
+
       <Button type="submit" className="self-start">{t('save')}</Button>
     </form>
   );
