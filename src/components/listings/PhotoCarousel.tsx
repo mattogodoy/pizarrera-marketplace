@@ -17,7 +17,7 @@ export function PhotoCarousel({ images, title }: { images: { path: string }[]; t
           alt={title}
           fill
           sizes="(min-width: 768px) 66vw, 100vw"
-          className="object-cover"
+          className="object-contain"
           // First carousel image is the LCP element on /listing/[id].
           priority={idx === 0}
         />
