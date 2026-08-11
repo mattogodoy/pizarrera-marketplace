@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db';
 import { env } from '@/lib/env';
 import { sendEmail } from '@/lib/email';
-import { newListingEmail } from '@/lib/email-templates';
+import { newListingEmail, priceDropEmail } from '@/lib/email-templates';
 import type { ListingState } from '@prisma/client';
 
 // Fans out a "new listing" notification to every approved neighbour who's
@@ -66,4 +66,64 @@ export function shouldNotifyPriceDrop(
   const to = effectivePriceCents(after);
   if (from === null || to === null) return false;
   return to < from;
+}
+
+// Read the listing's price *before* an update lands, so the caller can hand it
+// back to notifySubscribersOfPriceDrop afterwards for comparison.
+export async function readPriceSnapshot(listingId: string): Promise<PriceSnapshot | null> {
+  return prisma.listing.findUnique({
+    where: { id: listingId },
+    select: { priceCents: true, isFree: true },
+  });
+}
+
+// Fans out a "price dropped" notification to the same audience as the new-listing
+// alert: approved neighbours who haven't opted out, minus the owner, on BCC.
+//
+// Fire-and-forget: callers run this without awaiting and `.catch` to swallow
+// transport errors so a flaky SMTP doesn't break the edit flow.
+export async function notifySubscribersOfPriceDrop(args: {
+  listingId: string;
+  before: PriceSnapshot;
+}): Promise<void> {
+  const after = await prisma.listing.findUnique({
+    where: { id: args.listingId },
+    select: {
+      title: true,
+      priceCents: true,
+      isFree: true,
+      kind: true,
+      state: true,
+      ownerId: true,
+    },
+  });
+  if (!after) return;
+  if (!shouldNotifyPriceDrop(args.before, after)) return;
+
+  const oldPriceCents = effectivePriceCents(args.before);
+  const newPriceCents = effectivePriceCents(after);
+  // shouldNotifyPriceDrop already rules both nulls out; this narrows the types.
+  if (oldPriceCents === null || newPriceCents === null) return;
+
+  const subscribers = await prisma.user.findMany({
+    where: {
+      status: 'approved',
+      notifyOnNewListing: true,
+      ...(after.ownerId ? { id: { not: after.ownerId } } : {}),
+    },
+    select: { email: true },
+  });
+  if (subscribers.length === 0) return;
+
+  const tpl = priceDropEmail({
+    listingTitle: after.title,
+    listingUrl: `${env.APP_URL}/listing/${args.listingId}`,
+    oldPriceCents,
+    newPriceCents,
+  });
+
+  await sendEmail({
+    bcc: subscribers.map((s) => s.email),
+    ...tpl,
+  });
 }
