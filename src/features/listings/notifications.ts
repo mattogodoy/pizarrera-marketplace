@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { env } from '@/lib/env';
 import { sendEmail } from '@/lib/email';
 import { newListingEmail } from '@/lib/email-templates';
+import type { ListingState } from '@prisma/client';
 
 // Fans out a "new listing" notification to every approved neighbour who's
 // opted in (notify_on_new_listing = true). Recipients go on BCC so addresses
@@ -37,4 +38,32 @@ export async function notifySubscribersOfNewListing(args: {
     bcc: subscribers.map((s) => s.email),
     ...tpl,
   });
+}
+
+export type PriceSnapshot = { priceCents: number | null; isFree: boolean };
+export type PriceSnapshotAfter = PriceSnapshot & {
+  kind: 'product' | 'service';
+  state: ListingState;
+};
+
+// A listing's price as a single comparable number. "Gratis" is a real price of
+// zero; a product with no price set has nothing to compare against, so it is
+// null rather than 0 — we can't tell a neighbour "de Y € a Z €" without both.
+export function effectivePriceCents(snap: PriceSnapshot): number | null {
+  if (snap.isFree) return 0;
+  return snap.priceCents;
+}
+
+// Only drops are worth an email. A price going up isn't news a neighbour
+// welcomes, and anything that isn't a visible product has no price to announce.
+export function shouldNotifyPriceDrop(
+  before: PriceSnapshot,
+  after: PriceSnapshotAfter,
+): boolean {
+  if (after.kind !== 'product') return false;
+  if (after.state !== 'active') return false;
+  const from = effectivePriceCents(before);
+  const to = effectivePriceCents(after);
+  if (from === null || to === null) return false;
+  return to < from;
 }
