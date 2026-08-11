@@ -20,7 +20,11 @@ async function makeApproved(email = `u+${Math.random()}@a.a`) {
 
 describe('password reset service', () => {
   beforeEach(async () => {
+    // Clear adminAction before users — it has a FK to users, and vitest's
+    // size-descending sequencer can order this file after one that leaves
+    // admin_actions rows behind, which would otherwise fail user.deleteMany().
     await prisma.passwordResetToken.deleteMany();
+    await prisma.adminAction.deleteMany();
     await prisma.user.deleteMany();
   });
 
