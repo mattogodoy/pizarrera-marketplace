@@ -98,12 +98,30 @@ describe('listing queries', () => {
     ]);
   });
 
-  it('excludes hidden listings from the public list', async () => {
+  it('excludes sold and hidden listings from the public list', async () => {
     const u = await makeUser();
     const active = await createListing({ ownerId: u.id, input: { ...baseProduct, title: 'Visible', priceCents: 100 } });
-    const hidden = await createListing({ ownerId: u.id, input: { ...baseProduct, title: 'Hidden', priceCents: 100 } });
+    const sold = await createListing({ ownerId: u.id, input: { ...baseProduct, title: 'Vendida', priceCents: 100 } });
+    const hidden = await createListing({ ownerId: u.id, input: { ...baseProduct, title: 'Oculta', priceCents: 100 } });
+    await prisma.listing.update({ where: { id: sold.id }, data: { state: 'sold' } });
     await prisma.listing.update({ where: { id: hidden.id }, data: { state: 'hidden' } });
     const rows = await listListings({});
     expect(rows.map((r) => r.id)).toEqual([active.id]);
+  });
+
+  it('excludes sold listings from search results too', async () => {
+    const u = await makeUser();
+    const sold = await createListing({ ownerId: u.id, input: { ...baseProduct, title: 'Bicicleta vendida', priceCents: 100 } });
+    await prisma.listing.update({ where: { id: sold.id }, data: { state: 'sold' } });
+    expect(await searchListings({ q: 'Bicicleta' })).toEqual([]);
+  });
+
+  it('keeps a sold listing reachable by direct link', async () => {
+    const u = await makeUser();
+    const created = await createListing({ ownerId: u.id, input: { ...baseProduct, title: 'Mesa vendida', priceCents: 100 } });
+    await prisma.listing.update({ where: { id: created.id }, data: { state: 'sold' } });
+    const row = await getListingById(created.id);
+    expect(row?.state).toBe('sold');
+    expect(row?.title).toBe('Mesa vendida');
   });
 });
