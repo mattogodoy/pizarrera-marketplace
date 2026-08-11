@@ -11,6 +11,10 @@ import { createListingSchema, type CreateListingInput } from '@/features/listing
 import { revalidateListingPages } from '@/features/listings/revalidate';
 import { requireAdminId } from '@/features/shared';
 import { collectFieldErrors } from '@/lib/zod-errors';
+import {
+  notifySubscribersOfPriceDrop,
+  readPriceSnapshot,
+} from '@/features/listings/notifications';
 
 export async function adminHideListingAction(listingId: string) {
   const adminId = await requireAdminId();
@@ -43,9 +47,14 @@ export async function adminUpdateListingAction(
   if (!parsed.success) {
     return { ok: false, code: 'invalid', fieldErrors: collectFieldErrors(parsed.error.issues) };
   }
+  const before = await readPriceSnapshot(listingId);
   try {
     await adminUpdateListing({ adminId, listingId, input: parsed.data });
     revalidateListingPages(listingId);
+    // Fire-and-forget — flaky SMTP shouldn't block the edit flow.
+    if (before) {
+      void notifySubscribersOfPriceDrop({ listingId, before }).catch(() => {/* transport errors swallowed */});
+    }
     return { ok: true };
   } catch {
     return { ok: false, code: 'error' };

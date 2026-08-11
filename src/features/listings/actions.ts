@@ -15,7 +15,11 @@ import {
 } from './service';
 import { createListingSchema, type CreateListingInput } from './schema';
 import { revalidateListingPages } from './revalidate';
-import { notifySubscribersOfNewListing } from './notifications';
+import {
+  notifySubscribersOfNewListing,
+  notifySubscribersOfPriceDrop,
+  readPriceSnapshot,
+} from './notifications';
 import type { ListingState } from '@prisma/client';
 
 export async function createListingAction(
@@ -69,9 +73,14 @@ export async function updateListingAction(
   if (!parsed.data.images.every((i) => ownsUploadPath(i.path, userId))) {
     return { ok: false, code: 'invalid' };
   }
+  const before = await readPriceSnapshot(listingId);
   try {
     await updateListing({ ownerId: userId, listingId, input: parsed.data });
     revalidateListingPages(listingId);
+    // Fire-and-forget — flaky SMTP shouldn't block the edit flow.
+    if (before) {
+      void notifySubscribersOfPriceDrop({ listingId, before }).catch(() => {/* transport errors swallowed */});
+    }
     return { ok: true };
   } catch (e) {
     if (e instanceof Error && e.message === 'forbidden') return { ok: false, code: 'forbidden' };
