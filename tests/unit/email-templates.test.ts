@@ -53,10 +53,10 @@ describe('priceDropEmail', () => {
 
   it('states both the old and the new price', () => {
     const { text, html } = priceDropEmail(base);
-    expect(text).toMatch(/100/);
-    expect(text).toMatch(/80/);
-    expect(html).toMatch(/100/);
-    expect(html).toMatch(/80/);
+    // Pins the order: "de 100 € a 80 €", not the reverse. \s matches the
+    // non-breaking space vitest sees before "€" — a literal space would not.
+    expect(text).toMatch(/de\s*100.*a\s*80/);
+    expect(html).toMatch(/de\s*100.*a\s*80/);
   });
 
   it('says "gratis" instead of 0 € when the item is given away', () => {

@@ -58,8 +58,11 @@ describe('shouldNotifyPriceDrop', () => {
   });
 
   it('stays quiet when the listing became a service', () => {
+    // A real price drop (10000 -> 8000) so only the kind check can be what
+    // stops this — an `after` with no price would pass even if that check
+    // were deleted, since the null-price guard would catch it instead.
     expect(
-      shouldNotifyPriceDrop(priced(10000), { ...noPrice, kind: 'service', state: 'active' }),
+      shouldNotifyPriceDrop(priced(10000), { ...priced(8000), kind: 'service', state: 'active' }),
     ).toBe(false);
   });
 
