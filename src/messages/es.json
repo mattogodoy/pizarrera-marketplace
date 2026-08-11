@@ -360,6 +360,7 @@
         "markSold": "Marcar vendido",
         "hide": "Ocultar",
         "unhide": "Mostrar de nuevo",
+        "republish": "Volver a publicar",
         "delete": "Eliminar",
         "confirmDeleteTitle": "¿Eliminar esta publicación?",
         "confirmDeleteBody": "Esta acción no se puede deshacer.",

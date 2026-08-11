@@ -94,9 +94,17 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                       <Button variant="secondary" type="submit">{t('actions.markSold')}</Button>
                     </form>
                   )}
-                  {l.state !== 'hidden' && (
+                  {/* Una vendida ya está fuera del tablón, así que «Ocultar» no
+                      cambiaría nada visible: en su lugar ofrecemos la vuelta
+                      atrás en un clic. */}
+                  {l.state === 'active' && (
                     <form action={async () => { 'use server'; await setListingStateAction(l.id, 'hidden'); }}>
                       <Button variant="secondary" type="submit">{t('actions.hide')}</Button>
+                    </form>
+                  )}
+                  {l.state === 'sold' && (
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'active'); }}>
+                      <Button variant="secondary" type="submit">{t('actions.republish')}</Button>
                     </form>
                   )}
                   {l.state === 'hidden' && (

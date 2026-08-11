@@ -6,6 +6,7 @@ import {
   setListingState,
   deleteListing,
 } from '@/features/listings/service';
+import { listListings } from '@/features/listings/queries';
 
 async function makeUser() {
   return prisma.user.create({
@@ -92,6 +93,17 @@ describe('listing service', () => {
     await expect(
       setListingState({ ownerId: u.id, listingId: service.id, state: 'sold' }),
     ).rejects.toThrow();
+  });
+
+  it('republishing a sold product puts it back on the public board', async () => {
+    const u = await makeUser();
+    const p = await createListing({ ownerId: u.id, input: baseProduct });
+
+    await setListingState({ ownerId: u.id, listingId: p.id, state: 'sold' });
+    expect((await listListings({})).map((l) => l.id)).toEqual([]);
+
+    await setListingState({ ownerId: u.id, listingId: p.id, state: 'active' });
+    expect((await listListings({})).map((l) => l.id)).toEqual([p.id]);
   });
 
   it('deletes a listing and cascades images', async () => {
