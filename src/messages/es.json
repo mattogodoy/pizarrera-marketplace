@@ -80,8 +80,8 @@
         "name": "Nombre completo",
         "phone": "Teléfono",
         "address": "Dirección (opcional)",
-        "notifyOnNewListing": "Quiero recibir una notificación cada vez que se añade un nuevo producto o servicio",
-        "notifyOnNewListingHint": "Te enviaremos un correo cuando un vecino publique algo nuevo. Puedes desactivarlo cuando quieras.",
+        "notifyOnNewListing": "Quiero recibir un correo cuando haya novedades en el tablón",
+        "notifyOnNewListingHint": "Te avisaremos cuando un vecino publique algo nuevo o baje el precio de un producto. Puedes desactivarlo cuando quieras.",
         "save": "Guardar cambios",
         "saved": "Datos guardados.",
         "error": "No pudimos guardar los cambios. Inténtalo otra vez."
