@@ -188,6 +188,30 @@ Con `sendEmail` mockeado, tras bajar el precio de un producto:
 - el dueño queda excluido de la lista de BCC;
 - una subida de precio no dispara ningún envío.
 
+## Enmiendas durante la implementación
+
+Tres cosas cambiaron respecto a lo diseñado arriba. Se dejan anotadas para que
+este documento describa lo que se entregó, no lo que se planeó.
+
+1. **Se consolidaron tres formateadores de precio, no dos.** Además de
+   `account/page.tsx` y `listing/[id]/page.tsx`, existía un tercer
+   `Intl.NumberFormat` local en `components/listings/ListingCard.tsx`. Los tres
+   pasan ahora por `formatPriceEur`.
+
+2. **La lectura del precio previo captura su propio fallo.** El diseño situaba
+   `readPriceSnapshot` fuera del `try` razonando que «es una lectura simple que
+   no puede fallar como falla la escritura». Es falso: es un `prisma.findUnique`
+   y puede rechazar, lo que habría introducido una excepción sin capturar en dos
+   actions que antes nunca lanzaban. Se usa
+   `await readPriceSnapshot(listingId).catch(() => null)`: un fallo de lectura
+   degrada a «no se notifica» y el guardado sigue su curso.
+
+3. **No se envía correo si ambos precios se renderizan igual.** `formatPriceEur`
+   redondea a euros enteros y el formulario deja pasar céntimos, así que una
+   bajada de 12000 a 11950 producía un aviso que decía «de 120 € a 120 €». El
+   notificador ahora calla en ese caso. La bajada a «gratis» queda excluida del
+   guard: nunca pasa por `formatPriceEur`.
+
 ## Fuera de alcance
 
 - Ventana de silencio, agrupación o resumen diario de avisos.
