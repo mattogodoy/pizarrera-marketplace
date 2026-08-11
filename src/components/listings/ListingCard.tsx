@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { formatPriceEur } from '@/lib/format';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 
@@ -32,7 +33,7 @@ export async function ListingCard({ listing, priority = false }: Props) {
       ? t('consult')
       : listing.isFree
         ? t('free')
-        : formatPrice(listing.priceCents ?? 0);
+        : formatPriceEur(listing.priceCents ?? 0);
 
   return (
     <Link
@@ -73,9 +74,4 @@ export async function ListingCard({ listing, priority = false }: Props) {
       </div>
     </Link>
   );
-}
-
-function formatPrice(cents: number): string {
-  const euros = cents / 100;
-  return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(euros);
 }

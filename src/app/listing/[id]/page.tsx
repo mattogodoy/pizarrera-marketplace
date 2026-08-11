@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
+import { formatPriceEur } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { getListingById } from '@/features/listings/queries';
@@ -44,9 +45,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
       ? t('consult')
       : listing.isFree
         ? t('free')
-        : new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(
-            (listing.priceCents ?? 0) / 100,
-          );
+        : formatPriceEur(listing.priceCents ?? 0);
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 grid gap-6 md:grid-cols-[2fr_1fr]">

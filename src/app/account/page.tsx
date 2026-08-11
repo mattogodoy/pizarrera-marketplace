@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
+import { formatPriceEur } from '@/lib/format';
 import { listOwnListings } from '@/features/listings/queries';
 import { Button } from '@/components/ui/Button';
 import { ChipLink } from '@/components/ui/Chip';
@@ -24,12 +25,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const shown = listings.filter((l) => l.state === tabFilter);
   const t = await getTranslations('listings.account');
   const tCard = await getTranslations('listings.card');
-
-  const priceFormatter = new Intl.NumberFormat('es-ES', {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  });
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
@@ -85,7 +80,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                       ? l.isFree
                         ? tCard('free')
                         : l.priceCents != null
-                          ? priceFormatter.format(l.priceCents / 100)
+                          ? formatPriceEur(l.priceCents)
                           : '—'
                       : '—'}
                   </p>

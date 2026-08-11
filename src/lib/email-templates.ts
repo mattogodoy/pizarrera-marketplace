@@ -1,3 +1,5 @@
+import { formatPriceEur } from './format';
+
 type Tpl = { subject: string; html: string; text: string };
 
 export function signupAcknowledgementEmail(args: { name: string }): Tpl {
@@ -45,6 +47,21 @@ export function newListingEmail(args: {
   const subject = `Nuevo ${args.kindLabel} en La Pizarrera: ${args.listingTitle}`;
   const text = `${args.ownerName} acaba de publicar un nuevo ${args.kindLabel} en La Pizarrera:\n\n${args.listingTitle}\n\nMíralo aquí: ${args.listingUrl}\n\nPuedes desactivar estos avisos desde tu perfil.`;
   const html = `<p><strong>${escapeHtml(args.ownerName)}</strong> acaba de publicar un nuevo ${escapeHtml(args.kindLabel)} en La Pizarrera:</p><p><strong>${escapeHtml(args.listingTitle)}</strong></p><p><a href="${escapeHtml(args.listingUrl)}">Ver la publicación</a></p><p style="color:#5a6b62;font-size:12px">Puedes desactivar estos avisos desde tu perfil.</p>`;
+  return { subject, text, html };
+}
+
+export function priceDropEmail(args: {
+  listingTitle: string;
+  listingUrl: string;
+  oldPriceCents: number;
+  newPriceCents: number; // 0 means the neighbour is now giving it away
+}): Tpl {
+  const subject = `Bajada de precio: ${args.listingTitle}`;
+  const from = formatPriceEur(args.oldPriceCents);
+  const to = args.newPriceCents === 0 ? 'gratis' : formatPriceEur(args.newPriceCents);
+  const gift = args.newPriceCents === 0 ? ' Ahora se regala.' : '';
+  const text = `${args.listingTitle} ha bajado de precio: de ${from} a ${to}.${gift}\n\nMíralo aquí: ${args.listingUrl}\n\nPuedes desactivar estos avisos desde tu perfil.`;
+  const html = `<p><strong>${escapeHtml(args.listingTitle)}</strong> ha bajado de precio: de ${escapeHtml(from)} a ${escapeHtml(to)}.${gift}</p><p><a href="${escapeHtml(args.listingUrl)}">Ver la publicación</a></p><p style="color:#5a6b62;font-size:12px">Puedes desactivar estos avisos desde tu perfil.</p>`;
   return { subject, text, html };
 }
 
