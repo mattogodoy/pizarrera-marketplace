@@ -53,7 +53,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       {shown.length === 0 ? (
         <EmptyState
-          title={t('noListings')}
+          title={t(`noListings.${tabFilter}`)}
           action={
             tabFilter === 'active' ? (
               <Link href="/new-listing" className="inline-flex">
@@ -90,25 +90,25 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                     <Button variant="secondary">{t('actions.edit')}</Button>
                   </Link>
                   {l.state === 'active' && l.kind === 'product' && (
-                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'sold'); }}>
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'sold'); redirect('/account?tab=sold'); }}>
                       <Button variant="secondary" type="submit">{t('actions.markSold')}</Button>
                     </form>
                   )}
-                  {/* Una vendida ya está fuera del tablón, así que «Ocultar» no
-                      cambiaría nada visible: en su lugar ofrecemos la vuelta
-                      atrás en un clic. */}
                   {l.state === 'active' && (
-                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'hidden'); }}>
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'hidden'); redirect('/account?tab=hidden'); }}>
                       <Button variant="secondary" type="submit">{t('actions.hide')}</Button>
                     </form>
                   )}
+                  {/* A sold listing is already off the board, so "Hide" here
+                      wouldn't change anything visible: we offer the one-click
+                      way back instead. */}
                   {l.state === 'sold' && (
-                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'active'); }}>
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'active'); redirect('/account?tab=active'); }}>
                       <Button variant="secondary" type="submit">{t('actions.republish')}</Button>
                     </form>
                   )}
                   {l.state === 'hidden' && (
-                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'active'); }}>
+                    <form action={async () => { 'use server'; await setListingStateAction(l.id, 'active'); redirect('/account?tab=active'); }}>
                       <Button variant="secondary" type="submit">{t('actions.unhide')}</Button>
                     </form>
                   )}

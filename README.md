@@ -87,6 +87,7 @@ Sign in as `admin@local.dev` / `changeme12`. Change the password immediately und
 - **Edit profile** at `/account/profile` — name, phone, address, avatar, password.
 - **Delete account** at `/account/delete` (soft-delete: status flips to `deleted`, email anonymised, listings hidden, reset tokens burned).
 - **Publish a listing** via the header **Publicar** button — products (title, price or "gratis", up to 5 photos, category) or services (no price, up to 3 optional photos).
+- **Mark a product sold** from `/account` — it comes off the public board immediately, and can be republished from the same page if that was a mistake.
 - **Browse** at `/`, `/products`, `/services` with filter chips (kind, category, sort, only-free) and a search box.
 - **View a listing** at `/listing/:id` — contact info is only shown to logged-in neighbours.
 - **Report** a listing they think is inappropriate. One unresolved report per user per listing.

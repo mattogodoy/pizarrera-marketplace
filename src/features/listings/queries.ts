@@ -10,10 +10,10 @@ const LIST_INCLUDE = {
 
 function buildWhere(opts: Partial<ListingSearch>): Prisma.ListingWhereInput {
   const where: Prisma.ListingWhereInput = {
-    // Sólo `active` llega al tablón público. Una vendida está tan fuera de
-    // circulación como una oculta: su dueño la sigue viendo en la pestaña
-    // «Vendidas» de /account y su enlace directo /listing/{id} sigue
-    // funcionando (con el badge «Vendido»), pero no ocupa sitio en la grilla.
+    // Only `active` reaches the public board. A sold listing is as out of
+    // circulation as a hidden one: its owner still sees it in the "Vendidas"
+    // tab of /account and its direct link /listing/{id} still works (with the
+    // "Vendido" badge), but it no longer takes up space in the grid.
     state: 'active',
   };
   if (opts.kind) where.kind = opts.kind;

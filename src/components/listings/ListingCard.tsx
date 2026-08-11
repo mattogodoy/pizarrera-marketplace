@@ -51,6 +51,10 @@ export async function ListingCard({ listing, priority = false }: Props) {
             priority={priority}
           />
         )}
+        {/* Unreachable today — ListingCard only ever receives active listings
+            (via ListingsGrid / searchListings), so this never renders. Kept
+            deliberately as insurance in case sold listings are ever listed
+            again; see docs/superpowers/specs/2026-08-11-hide-sold-listings-design.md. */}
         {listing.state === 'sold' && (
           <Badge tone="sold" className="absolute top-2 right-2 font-semibold">
             {t('sold')}

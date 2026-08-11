@@ -347,7 +347,11 @@
     "account": {
       "title": "Mi cuenta",
       "subtitle": "Tus publicaciones",
-      "noListings": "Todavía no tienes publicaciones.",
+      "noListings": {
+        "active": "Todavía no tienes publicaciones.",
+        "sold": "No tienes publicaciones vendidas.",
+        "hidden": "No tienes publicaciones ocultas."
+      },
       "newCta": "Publicar una nueva",
       "profileCta": "Mi perfil",
       "tabs": {

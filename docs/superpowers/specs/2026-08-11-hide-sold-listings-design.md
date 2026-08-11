@@ -108,6 +108,46 @@ incluso, con una igualdad en vez de un `IN`.
 `/account` con Playwright cuesta bastante y los tests de integración ya fijan la
 regla real.
 
+## Enmiendas durante la implementación
+
+Cuatro cosas cambiaron respecto a lo diseñado arriba. Se dejan anotadas para
+que este documento describa lo que se entregó, no lo que se planeó.
+
+1. **El dueño ahora sigue a su publicación entre pestañas, y las pestañas
+   vacías dicen la verdad.** Marcar vendido / ocultar / volver a publicar
+   redirige a la pestaña de destino, y el mensaje de «no hay publicaciones»
+   pasa a ser distinto por pestaña. Razón: volver a publicar tu única
+   publicación vendida dejaba antes al dueño en la pestaña «Vendidas» vacía,
+   leyendo «Todavía no tienes publicaciones.», que para este público se lee
+   como «se borró». Confirmado en un navegador antes de arreglarlo.
+
+2. **Limitación conocida — volver a publicar no resucita una publicación
+   antigua en el orden del tablón.** El orden por defecto del tablón es
+   `createdAt: 'desc'` y `setListingState` solo toca `state`, así que un
+   producto marcado vendido hace meses vuelve a su posición cronológica
+   original, prácticamente invisible en una página posterior. Es aceptable
+   para el uso previsto (deshacer un clic accidental minutos después); conviene
+   saberlo antes de volver a publicar algo antiguo. No se arregla.
+
+3. **Riesgo preexistente en el panel de admin, ahora con más consecuencias.**
+   `adminUnhideListing` escribe `state: 'active'` sin condiciones, y tanto la
+   resolución de reportes como el baneo del propietario escriben
+   `state: 'hidden'` sin condiciones. Así que una publicación vendida, oculta
+   por un reporte resuelto y luego mostrada de nuevo por un admin, vuelve como
+   `active`: anunciada como disponible, con el hecho de que se vendió
+   perdido. Esto es anterior a este cambio (el enum siempre ha sido de valor
+   único), pero la consecuencia creció: antes, `sold → active` solo quitaba un
+   badge de una tarjeta que ya estaba listada; ahora mueve un artículo de fuera
+   del tablón a dentro. El panel de admin quedaba fuera de alcance y no se
+   tocó.
+
+4. **Sin aviso cuando cambia el precio de un producto vuelto a publicar
+   mientras estaba vendido.** Los avisos de bajada de precio exigen
+   `state === 'active'` en el momento de la edición, y el propio cambio de
+   estado no envía nada, así que un producto vendido → editado a la baja →
+   vuelto a publicar llega al tablón en silencio. Es el resultado
+   conservador, anti-spam, y se deja como está.
+
 ## Fuera de alcance
 
 - Filtro opcional «Mostrar vendidos» en la barra de filtros.
