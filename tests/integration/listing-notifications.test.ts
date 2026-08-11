@@ -75,6 +75,10 @@ describe('price-drop notifications', () => {
     await dropPriceTo(owner.id, listing.id, 8000);
 
     expect(sendEmailMock).toHaveBeenCalledTimes(1);
+    const arg = sendEmailMock.mock.calls[0]![0]!;
+    // BCC is the whole point: `to` must never be set, or every recipient's
+    // address leaks to every other recipient.
+    expect(arg.to).toBeUndefined();
     const bcc = bccList();
     expect(bcc).toContain(neighbour.email);
     expect(bcc).not.toContain(owner.email);
@@ -89,11 +93,23 @@ describe('price-drop notifications', () => {
     const listing = await createListing({ ownerId: owner.id, input: baseProduct });
     await dropPriceTo(owner.id, listing.id, 8000);
 
+    expect(sendEmailMock).toHaveBeenCalledTimes(1);
     const arg = sendEmailMock.mock.calls[0]![0]!;
     expect(arg.subject).toContain('Bicicleta');
     expect(arg.text).toMatch(/120/);
     expect(arg.text).toMatch(/80/);
     expect(arg.text).toContain(`/listing/${listing.id}`);
+  });
+
+  it('stays quiet when the drop is invisible in whole euros', async () => {
+    // 120,00 € -> 119,50 € both round to "120 €" under formatPriceEur, which
+    // would otherwise email a "drop" a neighbour can't actually see.
+    const owner = await makeUser();
+    await makeUser();
+    const listing = await createListing({ ownerId: owner.id, input: baseProduct });
+    await dropPriceTo(owner.id, listing.id, 11950);
+
+    expect(sendEmailMock).not.toHaveBeenCalled();
   });
 
   it('notifies when the product becomes free', async () => {

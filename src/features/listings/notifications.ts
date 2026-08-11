@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { env } from '@/lib/env';
 import { sendEmail } from '@/lib/email';
 import { newListingEmail, priceDropEmail } from '@/lib/email-templates';
+import { formatPriceEur } from '@/lib/format';
 import type { ListingState } from '@prisma/client';
 
 // Fans out a "new listing" notification to every approved neighbour who's
@@ -104,6 +105,15 @@ export async function notifySubscribersOfPriceDrop(args: {
   const newPriceCents = effectivePriceCents(after);
   // shouldNotifyPriceDrop already rules both nulls out; this narrows the types.
   if (oldPriceCents === null || newPriceCents === null) return;
+
+  // formatPriceEur rounds to whole euros, so a drop entirely inside the cents
+  // (e.g. stored as 12000 -> 11950 from a form that lets cents through) can
+  // render as the same figure on both sides of the email. A neighbour can't
+  // see a drop they can't read, so it isn't worth an email. This only compares
+  // the numeric rendering — "gratis" (newPriceCents === 0) never reaches
+  // formatPriceEur in the template and can't collide with it here, since
+  // formatPriceEur(0) is not what priceDropEmail would show.
+  if (newPriceCents !== 0 && formatPriceEur(oldPriceCents) === formatPriceEur(newPriceCents)) return;
 
   const subscribers = await prisma.user.findMany({
     where: {
