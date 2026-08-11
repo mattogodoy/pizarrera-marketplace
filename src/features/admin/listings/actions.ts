@@ -47,7 +47,9 @@ export async function adminUpdateListingAction(
   if (!parsed.success) {
     return { ok: false, code: 'invalid', fieldErrors: collectFieldErrors(parsed.error.issues) };
   }
-  const before = await readPriceSnapshot(listingId);
+  // A failed snapshot read must not turn a working save into an error — it
+  // just means we can't tell if the price dropped, so no email goes out.
+  const before = await readPriceSnapshot(listingId).catch(() => null);
   try {
     await adminUpdateListing({ adminId, listingId, input: parsed.data });
     revalidateListingPages(listingId);

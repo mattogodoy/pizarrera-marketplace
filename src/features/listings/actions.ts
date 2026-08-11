@@ -73,7 +73,9 @@ export async function updateListingAction(
   if (!parsed.data.images.every((i) => ownsUploadPath(i.path, userId))) {
     return { ok: false, code: 'invalid' };
   }
-  const before = await readPriceSnapshot(listingId);
+  // A failed snapshot read must not turn a working save into an error — it
+  // just means we can't tell if the price dropped, so no email goes out.
+  const before = await readPriceSnapshot(listingId).catch(() => null);
   try {
     await updateListing({ ownerId: userId, listingId, input: parsed.data });
     revalidateListingPages(listingId);
